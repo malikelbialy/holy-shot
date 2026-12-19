@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#0d0f0c">
+<meta name="theme-color" content="#1c34d4">
 <title>هولي شوت · Holy Shot</title>
 <meta name="description" content="هولي شوت: لعبة تصويب AR بكاميرا الموبايل. اعمل غرفة بكود وصحابك يدخلوا، 1 ضد 1 أو كله ضد كله لحد 4 لاعبين.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -15,31 +15,38 @@
 <meta name="apple-mobile-web-app-title" content="هولي شوت">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
+/* Range-target identity: cobalt field, white silhouette, red only for hits, yellow only for scores. */
 :root{
-  --ink:#0d0f0c; --ink2:#171a15; --line:#2b2f27; --bone:#ece7dc; --dim:#9d998e;
-  --hot:#ff6a1a; --red:#ff2d3a; --ok:#7ed957; --blue:#67a6ff;
+  --cobalt:#1c34d4; --cobalt-deep:#0f1f8f; --ink:#08103f; --white:#fff; --mist:#c9d1ff;
+  --hit:#ff3b30; --score:#ffd60a; --ok:#3ee08f; --blue:#7fb2ff;
+  --font:Alexandria,"Noto Kufi Arabic",system-ui,sans-serif;
   --sa-t:env(safe-area-inset-top,0px); --sa-b:env(safe-area-inset-bottom,0px);
   --sa-l:env(safe-area-inset-left,0px); --sa-r:env(safe-area-inset-right,0px);
 }
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--ink);color:var(--bone);font:16px/1.5 Rubik,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:var(--cobalt);color:var(--white);font:400 16px/1.55 var(--font);overflow:hidden;overscroll-behavior:none}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+:focus-visible{outline:3px solid var(--score);outline-offset:3px}
 .screen{position:fixed;inset:0;display:none}
 .screen.on{display:flex}
 [hidden]{display:none!important}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 22px;border-radius:10px;border:1px solid var(--line);background:var(--ink2);font-weight:700;font-size:16px;color:var(--bone);text-decoration:none;transition:transform .08s,background .15s,border-color .15s}
-.btn:hover{border-color:var(--dim)}
-.btn:active{transform:scale(.97)}
-.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.btn.primary{background:var(--hot);border-color:var(--hot);color:#160800}
-.btn.primary:hover{background:#ff8040}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:54px;padding:0 24px;border-radius:6px;border:2px solid rgba(255,255,255,.55);background:transparent;font-weight:700;font-size:16px;color:var(--white);text-decoration:none;white-space:nowrap;transition:transform .08s,background .15s,border-color .15s,color .15s}
+.btn:hover{border-color:var(--white);background:rgba(255,255,255,.08)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.primary{background:var(--white);border-color:var(--white);color:var(--cobalt);font-weight:800}
+.btn.primary:hover{background:var(--score);border-color:var(--score);color:var(--ink)}
 .btn.block{width:100%}
-.btn.sm{height:42px;padding:0 14px;font-size:15px}
-.err{color:var(--red);font-size:14px;min-height:21px;margin:4px 0 0}
+.btn.sm{height:44px;padding:0 16px;font-size:15px}
+.err{color:var(--white);background:var(--hit);font-size:14px;font-weight:500;padding:6px 10px;border-radius:4px;margin:6px 0 0;width:fit-content}
+.err:empty{display:none}
+/* five-box room code, shared by the join field and the lobby */
+.cells{display:flex;gap:8px;direction:ltr}
+.cells span{flex:1 1 0;max-width:64px;aspect-ratio:4/5;display:grid;place-items:center;background:var(--white);color:var(--ink);border-radius:6px;font-weight:900;font-size:clamp(22px,4vw,34px);line-height:1}
+.cells span:empty::after{content:"";width:40%;height:3px;background:rgba(8,16,63,.18);margin-top:40%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -47,74 +54,104 @@ button{cursor:pointer}
 
 <!-- ============ HOME ============ -->
 <style>
-#home{background:var(--ink);overflow-y:auto;align-items:stretch;justify-content:center;padding:calc(20px + var(--sa-t)) calc(20px + var(--sa-r)) calc(20px + var(--sa-b)) calc(20px + var(--sa-l))}
-.home-wrap{width:100%;max-width:1100px;margin:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,5vw,64px);align-items:center}
-.poster{position:relative;aspect-ratio:1;max-height:72vh;margin-inline:auto;width:100%}
-.poster svg{width:100%;height:100%;display:block}
-.brand{font-family:Lalezar,Rubik,sans-serif;font-weight:400;line-height:1;margin:0}
-.brand .en{display:block;font-family:Rubik;font-weight:700;font-size:clamp(14px,1.6vw,17px);letter-spacing:.02em;color:var(--hot);margin-bottom:10px}
-.brand .ar{font-size:clamp(52px,8vw,92px)}
-.lede{color:var(--dim);margin:12px 0 26px;max-width:42ch}
-.field{display:block;margin-bottom:14px}
-.field span{display:block;font-size:14px;color:var(--dim);margin-bottom:6px}
-.field input{width:100%;height:50px;background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:0 14px;font-size:17px}
-.field input:focus{border-color:var(--hot);outline:none}
-.join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:12px 0}
-.join input{height:52px;background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:0 14px;font-size:20px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;text-align:center;direction:ltr}
-.join input::placeholder{letter-spacing:.05em;font-weight:400;font-size:16px;color:var(--dim)}
-.join input:focus{border-color:var(--hot);outline:none}
-.or{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:14px;margin:18px 0 6px}
-.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
-.links{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center}
-.linkbtn{background:none;border:0;color:var(--bone);text-decoration:underline;text-underline-offset:4px;padding:12px 0;font-size:15px}
-.linkbtn.hot{color:var(--hot)}
-.ios-tip{font-size:13px;color:var(--dim);margin:2px 0 0}
-.how{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--dim);display:grid;gap:6px}
-.how b{color:var(--bone);font-weight:500}
-.credit{margin-top:18px;font-size:13px;color:#6d6a61}
-@media (max-width:760px){.home-wrap{grid-template-columns:minmax(0,1fr)}.poster{max-width:240px;max-height:none}}
-@media (max-height:520px) and (orientation:landscape){.poster{max-height:80vh}.lede{margin:8px 0 14px}.how{display:none}}
+#home{overflow-y:auto;padding:calc(18px + var(--sa-t)) calc(22px + var(--sa-r)) calc(18px + var(--sa-b)) calc(22px + var(--sa-l))}
+.home-wrap{width:100%;max-width:1120px;margin:auto;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:clamp(18px,5vw,72px);align-items:center}
+.target{width:100%;max-height:calc(100vh - 36px);aspect-ratio:4/5;margin-inline:auto}
+.target svg{width:100%;height:100%;display:block;overflow:visible}
+.brand{margin:0;line-height:1;font-weight:900;font-size:clamp(50px,7.4vw,100px);letter-spacing:-.01em;white-space:nowrap}
+.brand small{display:block;font-size:clamp(15px,1.7vw,19px);font-weight:700;letter-spacing:.04em;color:var(--mist);margin-top:14px;line-height:1.2;direction:ltr;text-align:right}
+.lede{color:var(--mist);margin:14px 0 22px;max-width:40ch;font-size:16px}
+.name{display:flex;align-items:center;gap:10px;margin-bottom:12px;border-bottom:2px solid rgba(255,255,255,.4)}
+.name:focus-within{border-color:var(--white)}
+.name span{font-size:14px;color:var(--mist);white-space:nowrap}
+.name input{flex:1;height:48px;background:none;border:0;outline:none;font-size:18px;font-weight:700}
+.name input::placeholder{color:rgba(255,255,255,.45);font-weight:400}
+.join{margin-top:20px}
+.join-label{display:block;font-size:14px;color:var(--mist);margin-bottom:8px}
+.join-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch}
+.code-field{position:relative}
+.code-field .cells span{height:54px;aspect-ratio:auto;max-width:none;font-size:24px}
+.code-field input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0;cursor:text}
+.code-field input:focus-visible{opacity:0}
+.code-field:focus-within .cells span.at{box-shadow:inset 0 -4px 0 var(--score)}
+.code-field:focus-within{outline:3px solid var(--score);outline-offset:3px;border-radius:8px}
+.more{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:16px}
+.linkbtn{background:none;border:0;color:var(--white);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;padding:10px 0;font-size:15px;font-weight:500}
+.linkbtn:hover{color:var(--score)}
+.ios-tip{font-size:13px;color:var(--mist);margin:4px 0 0}
+.credit{margin:18px 0 0;font-size:12px;color:var(--mist);opacity:.75}
+@media (max-width:760px){
+  .home-wrap{grid-template-columns:minmax(0,1fr);gap:18px}
+  .target{max-width:min(240px,46vw);max-height:34vh}
+  .brand{text-align:center}.brand small{text-align:center;margin-top:20px}.lede{text-align:center;margin-inline:auto}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .lede{display:none}.brand small{margin-top:6px}.join{margin-top:12px}.credit{display:none}
+  .brand{font-size:clamp(44px,7vw,72px);margin-bottom:12px}
+}
 </style>
 <section id="home" class="screen on" aria-labelledby="brandTitle">
   <div class="home-wrap">
-    <div class="poster" aria-hidden="true">
-      <svg viewBox="0 0 400 400">
-        <defs><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff6a1a" stop-opacity=".28"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient></defs>
-        <circle cx="200" cy="200" r="190" fill="url(#glow)"/>
-        <g fill="#232720"><circle cx="200" cy="118" r="34"/><path d="M146 168q54-22 108 0l18 104-26 6-10-70-4 90 14 92h-34l-12-86-12 86h-34l14-92-4-90-10 70-26-6z"/></g>
-        <circle cx="200" cy="118" r="44" fill="none" stroke="#ff2d3a" stroke-width="2" stroke-dasharray="4 6"/>
-        <text x="252" y="92" fill="#ff2d3a" font-family="Rubik" font-weight="700" font-size="22">100</text>
-        <text x="262" y="196" fill="#ece7dc" font-family="Rubik" font-weight="700" font-size="18" opacity=".8">25</text>
-        <g stroke="#ece7dc" stroke-width="3" stroke-linecap="round"><line x1="200" y1="62" x2="200" y2="90"/><line x1="200" y1="146" x2="200" y2="174"/><line x1="144" y1="118" x2="172" y2="118"/><line x1="228" y1="118" x2="256" y2="118"/></g>
-        <circle cx="200" cy="118" r="4" fill="#ff6a1a"/>
-        <circle cx="200" cy="200" r="182" fill="none" stroke="#2b2f27" stroke-width="2"/>
-        <circle cx="200" cy="200" r="150" fill="none" stroke="#2b2f27" stroke-width="1" stroke-dasharray="2 10"/>
+    <div class="target" aria-hidden="true">
+      <svg viewBox="0 0 400 500">
+        <!-- range silhouette -->
+        <g fill="#fff">
+          <ellipse cx="200" cy="118" rx="58" ry="66"/>
+          <path d="M176 176h48l6 24c62 6 104 30 120 66 14 32 22 120 24 234H26c2-114 10-202 24-234 16-36 58-60 120-66z"/>
+        </g>
+        <!-- scoring rings -->
+        <g fill="none" stroke="#1c34d4" stroke-width="3">
+          <ellipse cx="200" cy="114" rx="36" ry="42"/>
+          <ellipse cx="200" cy="330" rx="62" ry="78"/>
+          <ellipse cx="200" cy="330" rx="112" ry="138" stroke-dasharray="10 8"/>
+        </g>
+        <g font-family="Alexandria,sans-serif" font-weight="900" fill="#1c34d4" text-anchor="middle">
+          <text x="200" y="126" font-size="30">100</text>
+          <text x="200" y="342" font-size="34">25</text>
+          <text x="104" y="430" font-size="22" opacity=".55">15</text>
+        </g>
+        <!-- hits -->
+        <g>
+          <circle cx="232" cy="84" r="7" fill="#08103f"/><circle cx="232" cy="84" r="10" fill="none" stroke="#ff3b30" stroke-width="2"/>
+          <circle cx="174" cy="146" r="6" fill="#08103f"/><circle cx="174" cy="146" r="9" fill="none" stroke="#ff3b30" stroke-width="2"/>
+          <circle cx="236" cy="372" r="6" fill="#08103f"/>
+          <circle cx="160" cy="290" r="6" fill="#08103f"/>
+        </g>
+        <!-- viewfinder on the head -->
+        <g fill="none" stroke="#ffd60a" stroke-width="5" stroke-linecap="square">
+          <path d="M122 46v-20h20M278 46v-20h-20M122 190v20h20M278 190v20h-20"/>
+        </g>
+        <g stroke="#ffd60a" stroke-width="3"><path d="M200 58v26M200 150v26M146 118h26M228 118h26"/></g>
       </svg>
     </div>
+
     <div>
-      <h1 id="brandTitle" class="brand"><span class="en">HOLY SHOT</span><span class="ar">هولي شوت</span></h1>
-      <p class="lede">صحابك قدامك في الأوضة، والسلاح في موبايلك. مسدس أو شوتجن أو قنّاصة، ودرع يصد الضرب. 1 ضد 1، أو كله ضد كله لحد 4 لاعبين.</p>
-      <label class="field"><span>اسمك في الماتش</span>
-        <input id="nameIn" maxlength="14" autocomplete="nickname" placeholder="مثلاً: لوكا">
+      <h1 id="brandTitle" class="brand">هولي شوت<small>HOLY SHOT</small></h1>
+      <p class="lede">صحابك قدامك في الأوضة والسلاح في موبايلك. الراس بـ 100، والجسم بـ 25، واللي يخلّص الـ 500 بتوع التاني الأول يكسب الجولة.</p>
+
+      <label class="name"><span>اسمك</span>
+        <input id="nameIn" maxlength="14" autocomplete="nickname" placeholder="اكتب اسمك في الماتش">
       </label>
-      <button id="createBtn" class="btn primary block" type="button">إنشاء غرفة جديدة</button>
-      <div class="or">أو ادخل غرفة صاحبك</div>
+      <button id="createBtn" class="btn primary block" type="button">اعمل غرفة جديدة</button>
+
       <form id="joinForm" class="join">
-        <input id="codeIn" maxlength="5" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="اكتب الكود" aria-label="كود الغرفة">
-        <button id="joinBtn" class="btn" type="submit">دخول</button>
+        <label class="join-label" for="codeIn">معاك كود من صاحبك؟</label>
+        <div class="join-row">
+          <div class="code-field">
+            <div class="cells" id="codeCells" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+            <input id="codeIn" maxlength="5" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="كود الغرفة، 5 حروف وأرقام">
+          </div>
+          <button id="joinBtn" class="btn" type="submit">ادخل</button>
+        </div>
       </form>
       <p id="homeErr" class="err" role="alert"></p>
-      <div class="links">
-        <button id="practiceBtn" class="linkbtn" type="button">تدريب لوحدك</button>
-        <button id="boardBtn" class="linkbtn" type="button">الترتيب 🏆</button>
-        <button id="installBtn" class="linkbtn hot" type="button" hidden>نزّلها كتطبيق 📲</button>
+
+      <div class="more">
+        <button id="practiceBtn" class="linkbtn" type="button">اتمرّن لوحدك</button>
+        <button id="boardBtn" class="linkbtn" type="button">الترتيب</button>
+        <button id="installBtn" class="linkbtn" type="button" hidden>نزّلها على موبايلك</button>
       </div>
-      <p id="iosTip" class="ios-tip" hidden>على الآيفون: افتحها من سفاري ← زرار المشاركة ⬆️ ← Add to Home Screen</p>
-      <div class="how">
-        <div><b>كل لاعب يفتح اللعبة من موبايله</b> ويسمح بالكاميرا.</div>
-        <div><b>في كله ضد كله</b> كل واحد يوجّه الكاميرا على صحابه مرة في الأوضة عشان اللعبة تتعرّف عليهم. مش محتاجين لبس معين.</div>
-        <div><b>الأفضل تكونوا على نفس الواي فاي</b>، وامسك الموبايل بالعرض.</div>
-      </div>
+      <p id="iosTip" class="ios-tip" hidden>عشان تنزّلها على الآيفون: افتحها من سفاري، ودوس زرار المشاركة، وبعدين Add to Home Screen.</p>
       <p class="credit">Built with ❤ by programmer Malik El-Bialy</p>
     </div>
   </div>
@@ -122,24 +159,24 @@ button{cursor:pointer}
 
 <!-- ============ LEADERBOARD ============ -->
 <style>
-#board{background:var(--ink);overflow-y:auto;padding:calc(16px + var(--sa-t)) calc(16px + var(--sa-r)) calc(24px + var(--sa-b)) calc(16px + var(--sa-l))}
-.board-wrap{width:100%;max-width:860px;margin:0 auto}
-.board-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.board-head h2{font-family:Lalezar,Rubik;font-weight:400;font-size:clamp(34px,6vw,52px);line-height:1;margin:0}
-.tabs{display:flex;gap:6px;margin-bottom:12px}
-.tabs button{height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:none;font-size:15px}
-.tabs button[aria-selected=true]{background:var(--bone);color:var(--ink);border-color:var(--bone);font-weight:700}
+#board{overflow-y:auto;padding:calc(18px + var(--sa-t)) calc(20px + var(--sa-r)) calc(24px + var(--sa-b)) calc(20px + var(--sa-l))}
+.board-wrap{width:100%;max-width:880px;margin:0 auto}
+.board-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.board-head h2{font-weight:900;font-size:clamp(40px,7vw,72px);line-height:.95;margin:0}
+.tabs{display:inline-flex;background:var(--cobalt-deep);border-radius:8px;padding:4px;margin-bottom:14px}
+.tabs button{height:40px;padding:0 18px;border-radius:6px;border:0;background:none;font-size:15px;font-weight:500;color:var(--mist)}
+.tabs button[aria-selected=true]{background:var(--white);color:var(--cobalt);font-weight:800}
 .lb{width:100%;border-collapse:collapse;font-size:15px}
-.lb th{font-size:12px;color:var(--dim);font-weight:500;text-align:start;padding:8px 6px;border-bottom:1px solid var(--line)}
-.lb td{padding:12px 6px;border-bottom:1px solid var(--line)}
+.lb th{font-size:13px;color:var(--mist);font-weight:500;text-align:start;padding:8px 8px;border-bottom:2px solid rgba(255,255,255,.35)}
+.lb td{padding:12px 8px;border-bottom:1px solid rgba(255,255,255,.18)}
 .lb td.n,.lb th.n{text-align:center;font-variant-numeric:tabular-nums}
-.lb .rk{width:36px;color:var(--dim);font-weight:700}
-.lb tr.top1 .rk{color:var(--hot)}
-.lb tr.me td{background:#1d1a12}
+.lb .rk{width:52px;font-weight:900;font-size:22px;color:var(--mist)}
+.lb tr.top1 .rk{color:var(--score);font-size:30px}
+.lb tr.me td{background:var(--cobalt-deep)}
 .lb .nm{font-weight:700}
-.lb .wins{color:var(--hot);font-weight:700;font-size:17px}
-.lb-msg{color:var(--dim);padding:28px 0;text-align:center}
-.lb-note{font-size:13px;color:var(--dim);margin-top:12px}
+.lb .wins{font-weight:900;font-size:20px}
+.lb-msg{color:var(--mist);padding:36px 0;text-align:center;font-size:17px}
+.lb-note{font-size:13px;color:var(--mist);margin-top:14px;max-width:60ch}
 @media(max-width:560px){.lb .hideS{display:none}}
 </style>
 <section id="board" class="screen" aria-labelledby="boardTitle">
@@ -152,69 +189,73 @@ button{cursor:pointer}
       <button id="tabAll" role="tab" aria-selected="true" type="button">الكل</button>
       <button id="tabFriends" role="tab" aria-selected="false" type="button">أنا وصحابي</button>
     </div>
-    <div id="lbBody"><p class="lb-msg">بيحمّل…</p></div>
-    <p class="lb-note">الترتيب بعدد مرات المكسب، وبعدين عدد القتلات. "صحابك" هم أي حد لعبت معاه ماتش من الموبايل ده.</p>
+    <div id="lbBody"><p class="lb-msg">بيحمّل الترتيب…</p></div>
+    <p class="lb-note">الترتيب بعدد مرات المكسب، ولو اتساووا بعدد القتلات. "صحابك" هم أي حد لعبت معاه ماتش من الموبايل ده.</p>
   </div>
 </section>
 
 <!-- ============ LOBBY ============ -->
 <style>
-#lobby{background:var(--ink);overflow-y:auto;padding:calc(16px + var(--sa-t)) calc(16px + var(--sa-r)) calc(16px + var(--sa-b)) calc(16px + var(--sa-l))}
-.lobby-wrap{width:100%;max-width:1040px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(16px,4vw,40px);align-items:start}
-.code-label{color:var(--dim);font-size:14px;margin:0 0 4px}
-.code{font-family:Rubik;font-weight:700;font-size:clamp(44px,8vw,78px);letter-spacing:.18em;line-height:1;direction:ltr;text-align:right;margin:0 0 12px;color:var(--hot)}
-.code.wait{color:var(--dim);font-size:22px;letter-spacing:0}
-.share{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
-.wa{background:#1f3b2b;border-color:#2c5a3e}
-.modes{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
-.modes button{height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:none;font-size:15px}
-.modes button[aria-pressed=true]{background:var(--bone);color:var(--ink);border-color:var(--bone);font-weight:700}
+#lobby{overflow-y:auto;padding:calc(16px + var(--sa-t)) calc(20px + var(--sa-r)) calc(16px + var(--sa-b)) calc(20px + var(--sa-l))}
+.lobby-wrap{width:100%;max-width:1080px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:clamp(16px,4vw,44px);align-items:start}
+.code-label{color:var(--mist);font-size:14px;font-weight:500;margin:0 0 8px}
+#roomCode{margin:0 0 12px;max-width:380px}
+#roomCode.wait span{background:rgba(255,255,255,.2)}
+.share{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.modes{display:inline-flex;background:var(--cobalt-deep);border-radius:8px;padding:4px;margin-bottom:6px}
+.modes button{height:42px;padding:0 18px;border-radius:6px;border:0;background:none;font-size:15px;font-weight:500;color:var(--mist)}
+.modes button[aria-pressed=true]{background:var(--white);color:var(--cobalt);font-weight:800}
 .modes button:disabled{cursor:default}
-.modes button:disabled[aria-pressed=false]{opacity:.45}
-.players{list-style:none;margin:0 0 16px;padding:0;border-top:1px solid var(--line)}
-.players li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);min-height:56px}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
-.dot.on{background:var(--ok)}
+.mode-note{font-size:13px;color:var(--mist);margin:0 0 14px}
+.players{list-style:none;margin:0 0 16px;padding:0}
+.players li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:0 14px;min-height:56px;margin-bottom:6px;background:var(--cobalt-deep);border-radius:6px}
+.players li.empty{background:none;border:2px dashed rgba(255,255,255,.28)}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--mist)}
+.dot.on{background:var(--ok);border-color:var(--ok)}
 .pname{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pname .tag{font-size:12px;color:var(--dim);font-weight:400}
+.players li.empty .pname{font-weight:400;color:var(--mist)}
+.badge{display:inline-block;font-size:11px;font-weight:700;background:var(--score);color:var(--ink);padding:1px 7px;border-radius:3px;margin-inline-start:6px;vertical-align:2px}
+.you{font-size:12px;color:var(--mist);font-weight:400;margin-inline-start:4px}
 .pside{display:flex;align-items:center;gap:8px}
-.pstate{font-size:13px;color:var(--dim);white-space:nowrap}
-.pstate.ok{color:var(--ok)}
-.preview{position:relative;aspect-ratio:16/10;background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.pstate{font-size:13px;color:var(--mist);white-space:nowrap}
+.pstate.ok{color:var(--ok);font-weight:700}
+.preview{position:relative;aspect-ratio:16/10;background:var(--ink);border-radius:8px;overflow:hidden}
 .preview video{width:100%;height:100%;object-fit:cover}
-.pv-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--dim);font-size:15px}
-.pv-box{position:absolute;left:39%;right:39%;top:8%;bottom:8%;border:2px dashed var(--hot);border-radius:6px;pointer-events:none}
-.pv-say{position:absolute;left:0;right:0;top:10px;text-align:center;font-weight:700;text-shadow:0 1px 4px #000}
-.flip{position:absolute;bottom:10px;left:10px;height:40px;padding:0 14px;border-radius:20px;background:rgba(13,15,12,.7);border:1px solid rgba(236,231,220,.25);font-size:14px}
-.scan{margin-top:12px}
-.scan p{margin:0 0 8px;font-size:13px;color:var(--dim)}
+.preview::before{content:"";position:absolute;inset:12px;pointer-events:none;z-index:1;--c:var(--score);background:linear-gradient(var(--c),var(--c)) 0 0/28px 4px,linear-gradient(var(--c),var(--c)) 0 0/4px 28px,linear-gradient(var(--c),var(--c)) 100% 0/28px 4px,linear-gradient(var(--c),var(--c)) 100% 0/4px 28px,linear-gradient(var(--c),var(--c)) 0 100%/28px 4px,linear-gradient(var(--c),var(--c)) 0 100%/4px 28px,linear-gradient(var(--c),var(--c)) 100% 100%/28px 4px,linear-gradient(var(--c),var(--c)) 100% 100%/4px 28px;background-repeat:no-repeat}
+.pv-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:28px;color:var(--mist);font-size:15px}
+.pv-box{position:absolute;left:39%;right:39%;top:10%;bottom:10%;border:2px dashed var(--score);border-radius:4px;pointer-events:none}
+.pv-say{position:absolute;left:0;right:0;top:20px;text-align:center;font-weight:800;text-shadow:0 1px 4px #000;z-index:2}
+.flip{position:absolute;bottom:22px;left:22px;height:40px;padding:0 14px;border-radius:6px;background:rgba(8,16,63,.75);border:0;font-size:14px;font-weight:500;z-index:2}
+.scan{margin-top:14px}
+.scan p{margin:0 0 10px;font-size:14px;color:var(--mist)}
 .scan-btns{display:flex;flex-wrap:wrap;gap:8px}
 .scan-btns .btn.done{border-color:var(--ok);color:var(--ok)}
-.loadbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px}
-.loadbar i{display:block;height:100%;width:0;background:var(--hot);transition:width .2s}
-.loadtxt{font-size:13px;color:var(--dim);margin-top:6px}
+.loadbar{height:6px;background:var(--cobalt-deep);border-radius:3px;overflow:hidden;margin-top:12px}
+.loadbar i{display:block;height:100%;width:0;background:var(--white);transition:width .2s}
+.loadtxt{font-size:13px;color:var(--mist);margin-top:6px}
 .lobby-actions{display:flex;gap:10px;flex-wrap:wrap}
 .lobby-actions .btn.primary{flex:1}
-.hint{color:var(--dim);font-size:14px;min-height:21px;margin:8px 0 0}
+.hint{color:var(--mist);font-size:14px;min-height:22px;margin:10px 0 0}
 @media (max-width:760px){.lobby-wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="lobby" class="screen" aria-labelledby="lobbyTitle">
   <div class="lobby-wrap">
     <div>
-      <h2 id="lobbyTitle" class="code-label">كود الغرفة</h2>
-      <p id="roomCode" class="code wait">بيجهّز…</p>
+      <h2 id="lobbyTitle" class="code-label">كود الغرفة، ابعته لصحابك</h2>
+      <div id="roomCode" class="cells wait" role="text" aria-label="كود الغرفة"><span></span><span></span><span></span><span></span><span></span></div>
       <div id="shareRow" class="share" hidden>
+        <a id="waBtn" class="btn sm primary" href="#" target="_blank" rel="noopener">ابعته على واتساب</a>
         <button id="copyBtn" class="btn sm" type="button">انسخ اللينك</button>
-        <a id="waBtn" class="btn sm wa" href="#" target="_blank" rel="noopener">ابعته واتساب</a>
       </div>
       <div class="modes" id="modes" role="group" aria-label="نوع الماتش">
         <button type="button" data-mode="1v1">1 ضد 1</button>
         <button type="button" data-mode="ffa">كله ضد كله</button>
       </div>
+      <p class="mode-note" id="modeNote"></p>
       <ul class="players" id="players"></ul>
       <div class="lobby-actions">
         <button id="startBtn" class="btn primary" type="button" disabled>ابدأ الماتش</button>
-        <button id="leaveBtn" class="btn" type="button">خروج</button>
+        <button id="leaveBtn" class="btn" type="button">اخرج</button>
       </div>
       <p id="lobbyHint" class="hint" role="status"></p>
     </div>
@@ -224,7 +265,7 @@ button{cursor:pointer}
         <div id="pvMsg" class="pv-msg">هنطلب إذن الكاميرا…</div>
         <div id="pvBox" class="pv-box" hidden></div>
         <div id="pvSay" class="pv-say" hidden></div>
-        <button id="flipBtn" class="flip" type="button" hidden>قلب الكاميرا</button>
+        <button id="flipBtn" class="flip" type="button" hidden>اقلب الكاميرا</button>
       </div>
       <div class="loadbar" aria-hidden="true"><i id="loadFill"></i></div>
       <div id="loadTxt" class="loadtxt">بيحمّل كاشف الجسم…</div>
@@ -240,7 +281,7 @@ button{cursor:pointer}
 <style>
 #game{background:#000;overflow:hidden;direction:ltr;touch-action:none;user-select:none;-webkit-user-select:none}
 #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%;transition:transform .16s ease-out}
-.hud{position:absolute;inset:0;pointer-events:none;font-family:Rubik,sans-serif}
+.hud{position:absolute;inset:0;pointer-events:none;font-family:var(--font)}
 .hud > *{position:absolute}
 .hud button{pointer-events:auto}
 
@@ -250,7 +291,7 @@ button{cursor:pointer}
 .clock{font-weight:500;font-size:14px;font-style:italic;text-shadow:0 1px 3px #000;min-width:44px}
 .feed{top:calc(58px + var(--sa-t));left:calc(14px + var(--sa-l));display:grid;gap:3px;direction:rtl;font-size:12px}
 .feed div{background:rgba(0,0,0,.55);padding:3px 8px;white-space:nowrap;animation:feed 4.5s forwards}
-.feed b{color:var(--hot);font-weight:700}
+.feed b{color:var(--score);font-weight:700}
 @keyframes feed{0%{opacity:0}6%{opacity:1}85%{opacity:1}100%{opacity:0}}
 
 .bars{top:calc(12px + var(--sa-t));left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:flex-start}
@@ -258,13 +299,13 @@ button{cursor:pointer}
 .bars.many .pbar{width:clamp(62px,11vw,120px)}
 .pbar .nm{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .pbar .trk{height:7px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);margin-top:3px;overflow:hidden}
-.pbar .fill{height:100%;background:var(--bone);transition:width .2s;width:100%}
-.pbar.foe .fill{background:var(--red)}
+.pbar .fill{height:100%;background:var(--white);transition:width .2s;width:100%}
+.pbar.foe .fill{background:var(--hit)}
 .pbar.sh .trk{border-color:var(--blue);box-shadow:0 0 0 2px rgba(103,166,255,.5)}
 .pbar.dead{opacity:.35}
 .pips{display:flex;gap:4px;justify-content:center;margin-top:4px}
 .pips i{width:7px;height:7px;border-radius:50%;border:1px solid rgba(255,255,255,.6)}
-.pips i.won{background:var(--hot);border-color:var(--hot)}
+.pips i.won{background:var(--score);border-color:var(--score)}
 .round-lbl{top:calc(56px + var(--sa-t));left:50%;transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,.75);text-shadow:0 1px 3px #000;direction:rtl;white-space:nowrap}
 .banner{top:calc(76px + var(--sa-t));left:50%;transform:translateX(-50%);background:rgba(10,10,10,.72);border-left:3px solid var(--ok);padding:5px 12px;font-size:12px;font-weight:700;white-space:nowrap;opacity:0;transition:opacity .2s;direction:rtl}
 .banner.on{opacity:1}
@@ -272,18 +313,18 @@ button{cursor:pointer}
 .hpv{left:calc(22px + var(--sa-l));top:50%;transform:translateY(-62%);display:flex;flex-direction:column;align-items:center;gap:6px}
 .hpv b{font-size:11px;text-shadow:0 1px 3px #000}
 .hpv .tube{width:5px;height:min(32vh,190px);background:rgba(0,0,0,.4);position:relative;outline:1px solid rgba(255,255,255,.25)}
-.hpv .tube i{position:absolute;left:0;right:0;bottom:0;background:var(--bone);transition:height .2s}
-.hpv.low .tube i{background:var(--red);animation:pulse .7s infinite alternate}
+.hpv .tube i{position:absolute;left:0;right:0;bottom:0;background:var(--white);transition:height .2s}
+.hpv.low .tube i{background:var(--hit);animation:pulse .7s infinite alternate}
 @keyframes pulse{to{opacity:.4}}
 
 .ammo{right:calc(26px + var(--sa-r));top:50%;transform:translateY(-66%);display:flex;flex-direction:column;align-items:center;gap:6px}
 .ammo b{font-size:15px;text-shadow:0 1px 3px #000}
 .ammo b small{font-size:10px;opacity:.75}
 .mag{display:flex;flex-direction:column-reverse;gap:2px}
-.mag i{width:14px;height:5px;background:var(--bone);box-shadow:0 0 2px #000}
+.mag i{width:14px;height:5px;background:var(--white);box-shadow:0 0 2px #000}
 .mag.few i{height:14px}
 .mag i.out{background:rgba(255,255,255,.18)}
-.ammo.reload b{color:var(--hot)}
+.ammo.reload b{color:var(--score)}
 .round-btn{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);background:rgba(0,0,0,.25);display:grid;place-items:center}
 .round-btn svg{width:18px;height:18px}
 
@@ -291,7 +332,7 @@ button{cursor:pointer}
 .ctrl:active,.ctrl.held{background:rgba(255,255,255,.22)}
 #aimBtn{left:calc(9vw + var(--sa-l))}
 #fireBtn{right:calc(9vw + var(--sa-r))}
-#aimBtn.held{border-color:var(--hot)}
+#aimBtn.held{border-color:var(--score)}
 .mini{width:58px;height:58px;border-radius:50%;border:1.5px solid rgba(255,255,255,.8);background:rgba(0,0,0,.2);color:#fff;font-size:10px;font-weight:700;letter-spacing:.04em;text-shadow:0 1px 2px #000;display:grid;place-items:center;--cd:0;touch-action:none;bottom:calc(26px + var(--sa-b) + clamp(74px,12vw,96px) + 12px)}
 .mini svg{width:22px;height:22px}
 #shieldBtn{left:calc(9vw + var(--sa-l) + clamp(74px,12vw,96px) - 40px);background:conic-gradient(rgba(0,0,0,.6) calc(var(--cd) * 360deg),rgba(0,0,0,.2) 0)}
@@ -309,8 +350,8 @@ button{cursor:pointer}
 .xh.aim{--g:6px}
 .xh.wide{--g:34px}
 .xh.wide.aim{--g:24px}
-.xh.body i{background:var(--hot)}
-.xh.head i{background:var(--red)}
+.xh.body i{background:var(--score)}
+.xh.head i{background:var(--hit)}
 
 .hm{left:50%;top:50%;width:0;height:0;opacity:0}
 .hm i{position:absolute;width:2.5px;height:11px;background:#fff;left:-1.25px;top:-5.5px;box-shadow:0 0 2px #000}
@@ -318,7 +359,7 @@ button{cursor:pointer}
 .hm i:nth-child(2){transform:rotate(135deg) translateY(-15px)}
 .hm i:nth-child(3){transform:rotate(225deg) translateY(-15px)}
 .hm i:nth-child(4){transform:rotate(315deg) translateY(-15px)}
-.hm.head i{background:var(--red)}
+.hm.head i{background:var(--hit)}
 .hm.blocked i{background:var(--blue)}
 .hm.go{animation:hm .32s ease-out}
 @keyframes hm{0%{opacity:1;transform:scale(1.35)}100%{opacity:0;transform:scale(1)}}
@@ -361,19 +402,24 @@ button{cursor:pointer}
 .hex.full{left:0;right:0;top:0;bottom:0;width:auto;opacity:0;transition:opacity .25s;-webkit-mask-image:radial-gradient(ellipse at center,transparent 35%,#000 85%);mask-image:radial-gradient(ellipse at center,transparent 35%,#000 85%)}
 .hex.full.on{opacity:.9}
 
-.ov{inset:0;display:none;place-items:center;text-align:center;background:rgba(5,6,5,.55);pointer-events:auto;direction:rtl}
+.ov{inset:0;display:none;place-items:center;text-align:center;background:rgba(8,16,63,.55);pointer-events:auto;direction:rtl}
 .ov.on{display:grid}
-.ov .big{font-family:Lalezar,Rubik,sans-serif;font-size:clamp(52px,12vw,124px);line-height:1;text-shadow:0 4px 18px rgba(0,0,0,.6)}
-.ov .sub{font-size:16px;color:var(--bone);margin-top:8px;text-shadow:0 1px 3px #000}
+.ov .big{font-weight:900;font-size:clamp(52px,12vw,124px);line-height:1;text-shadow:0 4px 18px rgba(0,0,0,.45)}
+.ov .sub{font-size:16px;color:var(--white);margin-top:8px;text-shadow:0 1px 3px #000}
 .ov .score{font-weight:700;font-size:26px;margin-top:10px;direction:ltr}
 .ov .score.list{direction:rtl;font-size:17px;font-weight:500;display:grid;gap:2px}
 .ov .acts{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
-.ov .win{color:var(--hot)}
-.ov .lose{color:var(--red)}
+.ov .win{color:var(--score)}
+.ov .lose{color:var(--hit)}
 .ov .count{color:#fff;animation:pop .9s ease-out}
 @keyframes pop{0%{transform:scale(1.6);opacity:0}25%{transform:scale(1);opacity:1}}
-.sheet{background:var(--ink);border:1px solid var(--line);border-radius:14px;padding:22px;min-width:min(320px,86vw);max-height:92vh;overflow:auto;display:grid;gap:10px}
-.sheet h3{margin:0 0 6px;font-family:Lalezar,Rubik;font-weight:400;font-size:30px}
+.sheet{background:var(--cobalt);border-radius:10px;padding:24px 26px;min-width:min(340px,88vw);max-height:92vh;overflow:auto;display:grid;gap:10px;box-shadow:0 20px 60px rgba(8,16,63,.5)}
+.sheet .big{text-shadow:none}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.stats div{background:var(--cobalt-deep);border-radius:6px;padding:8px 6px;display:grid}
+.stats b{font-size:24px;font-weight:900;line-height:1.1}
+.stats span{font-size:12px;color:var(--mist)}
+.sheet h3{margin:0 0 6px;font-weight:900;font-size:32px}
 .deadmsg{bottom:calc(140px + var(--sa-b));left:50%;transform:translateX(-50%);background:rgba(10,10,10,.8);padding:8px 16px;font-size:14px;font-weight:700;direction:rtl;white-space:nowrap}
 .rotate{top:calc(150px + var(--sa-t));left:50%;transform:translateX(-50%);background:rgba(10,10,10,.75);padding:6px 12px;font-size:12px;border-radius:4px;direction:rtl;display:none}
 @media (orientation:portrait){
@@ -924,7 +970,7 @@ function renderBars() {
 function roundLabel() {
   if (S.role === 'solo') return 'تدريب';
   const mode = S.mode === 'ffa' ? 'كله ضد كله' : '1 ضد 1';
-  return `الجولة ${S.round} · ${mode}`;
+  return `الجولة ${S.round}، ${mode}`;
 }
 const fmt = s => { s = Math.max(0, Math.ceil(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 const ov = $('ov');
@@ -1157,7 +1203,7 @@ function hostRoom(tries = 0) {
   peer.on('open', id => {
     S.myId = id;
     S.players = { [id]: newPlayer(id) };
-    $('roomCode').textContent = S.code; $('roomCode').classList.remove('wait');
+    showCode(S.code);
     const link = location.origin + location.pathname + '?room=' + S.code;
     $('shareRow').hidden = false;
     $('waBtn').href = 'https://wa.me/?text=' + encodeURIComponent(`تعالى نلعب هولي شوت 🔫\nكود الغرفة: ${S.code}\n${link}`);
@@ -1188,7 +1234,7 @@ function hostRoom(tries = 0) {
 function joinRoom(code) {
   if (!window.Peer) { leave(); homeErr('مكتبة الاتصال ماحمّلتش. اتأكد من النت واعمل ريفرش.'); return; }
   S.code = code;
-  $('roomCode').textContent = code; $('roomCode').classList.remove('wait');
+  showCode(code);
   lobbyHint('بيتصل بالغرفة…');
   const peer = new window.Peer(PEER_OPTS);
   S.peer = peer;
@@ -1280,6 +1326,16 @@ function handle(m) {
 
 /* ================= lobby ================= */
 const homeErr = t => { $('homeErr').textContent = t; };
+function showCode(code) {
+  const box = $('roomCode');
+  [...box.children].forEach((c, i) => { c.textContent = code ? code[i] || '' : ''; });
+  box.classList.toggle('wait', !code);
+  box.setAttribute('aria-label', code ? 'كود الغرفة ' + code.split('').join(' ') : 'كود الغرفة بيتجهّز');
+}
+function paintCodeField() {
+  const v = $('codeIn').value;
+  [...$('codeCells').children].forEach((c, i) => { c.textContent = v[i] || ''; c.classList.toggle('at', i === Math.min(v.length, 4)); });
+}
 const lobbyHint = t => { $('lobbyHint').textContent = t; };
 function startCheck() {
   const ps = Object.values(S.players), n = ps.length;
@@ -1309,12 +1365,13 @@ function renderLobby() {
   const rows = Object.values(S.players).map(p => {
     const mine = p.id === S.myId;
     const sub = mine ? meSub(p) : p.ready ? 'جاهز' : 'بيجهّز';
-    const tag = p.id === hostId() ? ' <span class="tag">· صاحب الغرفة</span>' : '';
-    return `<li><span class="dot ${p.ready ? 'on' : ''}"></span><span class="pname">${esc(p.name)}${mine ? ' <span class="tag">(انت)</span>' : ''}${tag}</span><span class="pside"><span class="pstate ${p.ready ? 'ok' : ''}">${sub}</span></span></li>`;
+    const tag = p.id === hostId() ? '<span class="badge">صاحب الغرفة</span>' : '';
+    return `<li><span class="dot ${p.ready ? 'on' : ''}"></span><span class="pname">${esc(p.name)}${mine ? '<span class="you">(انت)</span>' : ''}${tag}</span><span class="pside"><span class="pstate ${p.ready ? 'ok' : ''}">${sub}</span></span></li>`;
   });
   const slots = S.mode === '1v1' ? 2 : MAX_PLAYERS;
-  for (let i = rows.length; i < slots; i++) rows.push(`<li><span class="dot"></span><span class="pname" style="color:var(--dim);font-weight:400">مكان فاضي</span><span></span></li>`);
+  for (let i = rows.length; i < slots; i++) rows.push(`<li class="empty"><span class="dot"></span><span class="pname">مستني لاعب</span><span></span></li>`);
   $('players').innerHTML = rows.join('');
+  $('modeNote').textContent = S.mode === 'ffa' ? 'لحد 4 لاعبين، وكل واحد يعرّف اللعبة على صحابه من الكاميرا قبل البداية.' : 'اتنين بس، ومش محتاجين أي تجهيز.';
   renderScan();
   const sb = $('startBtn');
   sb.hidden = S.role !== 'host';
@@ -1352,7 +1409,7 @@ function enterLobby(role) {
   S.known = {}; tracks = []; poseTrack = [];
   homeErr('');
   audio(); goImmersive(); startCompass();
-  $('roomCode').textContent = 'بيجهّز…'; $('roomCode').classList.add('wait');
+  showCode('');
   $('shareRow').hidden = true; lobbyHint('');
   show('lobby');
   renderLobby();
@@ -1365,7 +1422,9 @@ $('joinForm').addEventListener('submit', e => {
   if (!/^[A-Z0-9]{5}$/.test(code)) { homeErr('الكود 5 حروف وأرقام، زي K7QPM.'); $('codeIn').focus(); return; }
   enterLobby('guest'); joinRoom(code);
 });
-$('codeIn').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); homeErr(''); });
+$('codeIn').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); homeErr(''); paintCodeField(); });
+for (const ev of ['focus', 'blur', 'click', 'keyup']) $('codeIn').addEventListener(ev, paintCodeField);
+paintCodeField();
 $('startBtn').addEventListener('click', () => {
   if (S.role !== 'host' || !startCheck()[0]) return;
   send({ t: 'start', mode: S.mode, players: lobbyList() });
@@ -1481,9 +1540,9 @@ function showRoundEnd(w, score, final) {
     overlay(`<div class="sheet" style="text-align:center">
       <div class="big ${res[1]}">${res[0]}</div>${sub}
       ${scoreHtml()}
-      <div class="sub" style="color:var(--dim)">قتلت ${st.kills} · هيدشوت ${st.headshots} · دقتك <bdi>${acc}%</bdi></div>
+      <div class="stats"><div><b>${st.kills}</b><span>قتلت</span></div><div><b>${st.headshots}</b><span>هيدشوت</span></div><div><b><bdi>${acc}%</bdi></b><span>دقتك</span></div></div>
       <div class="acts"><button class="btn primary" id="rmBtn" type="button">ريماتش</button>${S.role === 'host' ? '<button class="btn" id="roomBtn" type="button">رجوع للغرفة</button>' : ''}<button class="btn" id="exitBtn" type="button">خروج</button></div>
-      <div class="sub" id="rmTxt" style="font-size:14px;color:var(--dim)"></div></div>`);
+      <div class="sub" id="rmTxt" style="font-size:14px;color:var(--mist)"></div></div>`);
     if ($('roomBtn')) $('roomBtn').onclick = () => { send({ t: 'tolobby' }); backToLobby(); };
     $('rmBtn').onclick = () => { S.rematch.add(S.myId); send({ t: 'rematch' }); renderRematch(); checkRematch(); };
     $('exitBtn').onclick = () => leave();
@@ -1532,7 +1591,7 @@ function soloDown() {
   const st = S.stat, acc = st.shots ? Math.round(st.hits / st.shots * 100) : 0;
   say('Eliminated', .75);
   overlay(`<div class="sheet" style="text-align:center"><div class="big win">وقّعته</div>
-    <div class="sub">خلّصت الـ 500 في ${secs.toFixed(1)} ثانية · دقتك <bdi>${acc}%</bdi></div>
+    <div class="sub">خلّصت الـ 500 في ${secs.toFixed(1)} ثانية، ودقتك <bdi>${acc}%</bdi></div>
     <div class="acts"><button class="btn primary" id="againBtn" type="button">تاني</button><button class="btn" id="exitBtn" type="button">خروج</button></div></div>`);
   $('againBtn').onclick = () => { S.stat = { shots: 0, hits: 0, headshots: 0, kills: 0, deaths: 0 }; startRound(1, {}); };
   $('exitBtn').onclick = () => leave();
@@ -1564,7 +1623,7 @@ $('menuBtn').addEventListener('click', () => {
     <button class="btn" id="resumeBtn" type="button">كمّل</button>
     <button class="btn" id="flip2" type="button">قلب الكاميرا</button>
     <button class="btn" id="quitBtn" type="button">اخرج من الماتش</button>
-    <div class="sub" style="font-size:13px;color:var(--dim)">الماتش شغال وانت فاتح القائمة.<br>على الكمبيوتر: Space ضرب · E زووم · Q سلاح · F درع · R تعمير</div></div>`);
+    <div class="sub" style="font-size:13px;color:var(--mist)">الماتش شغال وانت فاتح القائمة.<br>على الكمبيوتر: مسافة للضرب، E للزووم، Q للسلاح، F للدرع، R للتعمير.</div></div>`);
   const back = () => overlay(S.phase === 'live' || S.phase === 'dead' ? '' : prev);
   $('resumeBtn').onclick = back;
   $('flip2').onclick = () => { S.facing = S.facing === 'environment' ? 'user' : 'environment'; startCam(); back(); };
@@ -1612,7 +1671,7 @@ function renderBoard() {
   }
   $('lbBody').innerHTML = `<table class="lb"><thead><tr><th class="n">#</th><th>اللاعب</th><th class="n">مكسب</th><th class="n">قتل</th><th class="n hideS">هيدشوت</th><th class="n hideS">ماتشات</th><th class="n">دقة</th></tr></thead><tbody>${rows.map((r, i) => {
     const acc = r.shots ? Math.round((r.hits || 0) / r.shots * 100) : 0;
-    return `<tr class="${r.pid === PID ? 'me' : ''} ${i === 0 ? 'top1' : ''}"><td class="n rk">${i + 1}</td><td class="nm">${esc(r.name || 'لاعب')}${r.pid === PID ? ' <span style="color:var(--dim);font-weight:400">(انت)</span>' : ''}</td><td class="n wins">${+r.wins || 0}</td><td class="n">${+r.kills || 0}</td><td class="n hideS">${+r.headshots || 0}</td><td class="n hideS">${+r.matches || 0}</td><td class="n"><bdi>${acc}%</bdi></td></tr>`;
+    return `<tr class="${r.pid === PID ? 'me' : ''} ${i === 0 ? 'top1' : ''}"><td class="n rk">${i + 1}</td><td class="nm">${esc(r.name || 'لاعب')}${r.pid === PID ? '<span class="you">(انت)</span>' : ''}</td><td class="n wins">${+r.wins || 0}</td><td class="n">${+r.kills || 0}</td><td class="n hideS">${+r.headshots || 0}</td><td class="n hideS">${+r.matches || 0}</td><td class="n"><bdi>${acc}%</bdi></td></tr>`;
   }).join('')}</tbody></table>`;
 }
 $('boardBtn').addEventListener('click', openBoard);

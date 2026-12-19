@@ -1,5 +1,5 @@
 // Holy Shot service worker: app shell offline, heavy libs and the pose model cached after first use.
-const VERSION = 'hs-v3';
+const VERSION = 'hs-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './lib/peerjs.min.js', './lib/mediapipe/vision_bundle.mjs'];
 const MODEL_HOST = 'storage.googleapis.com';
 
