@@ -210,7 +210,7 @@ button{cursor:pointer}
 .pips{display:flex;gap:4px;justify-content:center;margin-top:4px}
 .pips i{width:7px;height:7px;border-radius:50%;border:1px solid rgba(255,255,255,.6)}
 .pips i.won{background:var(--hot);border-color:var(--hot)}
-.round-lbl{top:calc(54px + var(--sa-t));left:50%;transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,.7);text-shadow:0 1px 3px #000}
+.round-lbl{top:calc(54px + var(--sa-t));left:50%;transform:translateX(-50%);direction:rtl;font-size:11px;color:rgba(255,255,255,.7);text-shadow:0 1px 3px #000}
 
 .banner{top:calc(74px + var(--sa-t));left:50%;transform:translateX(-50%);background:rgba(10,10,10,.72);border-left:3px solid var(--ok);padding:5px 12px;font-size:12px;font-weight:700;letter-spacing:.02em;white-space:nowrap;opacity:0;transition:opacity .2s;direction:rtl}
 .banner.on{opacity:1}
@@ -966,7 +966,7 @@ function showRoundEnd(w, score, final) {
     overlay(`<div class="sheet" style="text-align:center">
       <div class="big ${res[1]}">${res[0]}</div>
       <div class="score">${mine} – ${theirs}</div>
-      <div class="sub" style="color:var(--dim)">دقتك ${acc}% · ${S.hits} إصابة من ${S.shots} طلقة</div>
+      <div class="sub" style="color:var(--dim)">دقتك <bdi>${acc}%</bdi> · ${S.hits} إصابة من ${S.shots} طلقة</div>
       <div class="acts"><button class="btn primary" id="rmBtn" type="button">ريماتش</button><button class="btn" id="exitBtn" type="button">خروج</button></div>
       <div class="sub" id="rmTxt" style="font-size:14px;color:var(--dim)"></div></div>`);
     $('rmBtn').onclick = () => { S.rematch.me = true; send({ t: 'rematch' }); renderRematch(); checkRematch(); };
@@ -999,7 +999,7 @@ function soloDown() {
   const secs = (performance.now() - S.roundStartedAt) / 1000;
   const acc = S.shots ? Math.round(S.hits / S.shots * 100) : 0;
   overlay(`<div class="sheet" style="text-align:center"><div class="big win">وقّعته</div>
-    <div class="sub">خلّصت الـ 500 في ${secs.toFixed(1)} ثانية · دقتك ${acc}%</div>
+    <div class="sub">خلّصت الـ 500 في ${secs.toFixed(1)} ثانية · دقتك <bdi>${acc}%</bdi></div>
     <div class="acts"><button class="btn primary" id="againBtn" type="button">تاني</button><button class="btn" id="exitBtn" type="button">خروج</button></div></div>`);
   $('againBtn').onclick = () => { S.shots = 0; S.hits = 0; startRound(1, S.score); };
   $('exitBtn').onclick = () => leave();
