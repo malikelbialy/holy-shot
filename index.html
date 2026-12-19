@@ -5,14 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0d0f0c">
 <title>هولي شوت · Holy Shot</title>
-<meta name="description" content="هولي شوت: لعبة تصويب AR بكاميرا الموبايل. اعمل غرفة بكود وصاحبك يدخل، وكل واحد ينشن على التاني في الحقيقة.">
+<meta name="description" content="هولي شوت: لعبة تصويب AR بكاميرا الموبايل. اعمل غرفة بكود وصحابك يدخلوا، 1 ضد 1 أو 2 ضد 2 أو كله ضد كله.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="هولي شوت">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#0d0f0c; --ink2:#171a15; --line:#2b2f27; --bone:#ece7dc; --dim:#9d998e;
-  --hot:#ff6a1a; --red:#ff2d3a; --ok:#7ed957;
+  --hot:#ff6a1a; --red:#ff2d3a; --ok:#7ed957; --blue:#67a6ff;
   --sa-t:env(safe-area-inset-top,0px); --sa-b:env(safe-area-inset-bottom,0px);
   --sa-l:env(safe-area-inset-left,0px); --sa-r:env(safe-area-inset-right,0px);
 }
@@ -24,6 +31,15 @@ button{cursor:pointer}
 .screen{position:fixed;inset:0;display:none}
 .screen.on{display:flex}
 [hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 22px;border-radius:10px;border:1px solid var(--line);background:var(--ink2);font-weight:700;font-size:16px;color:var(--bone);text-decoration:none;transition:transform .08s,background .15s,border-color .15s}
+.btn:hover{border-color:var(--dim)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.primary{background:var(--hot);border-color:var(--hot);color:#160800}
+.btn.primary:hover{background:#ff8040}
+.btn.block{width:100%}
+.btn.sm{height:42px;padding:0 14px;font-size:15px}
+.err{color:var(--red);font-size:14px;min-height:21px;margin:4px 0 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -43,121 +59,146 @@ button{cursor:pointer}
 .field span{display:block;font-size:14px;color:var(--dim);margin-bottom:6px}
 .field input{width:100%;height:50px;background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:0 14px;font-size:17px}
 .field input:focus{border-color:var(--hot);outline:none}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 22px;border-radius:10px;border:1px solid var(--line);background:var(--ink2);font-weight:700;font-size:16px;transition:transform .08s,background .15s,border-color .15s}
-.btn:hover{border-color:var(--dim)}
-.btn:active{transform:scale(.97)}
-.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.btn.primary{background:var(--hot);border-color:var(--hot);color:#160800}
-.btn.primary:hover{background:#ff8040}
-.btn.block{width:100%}
 .join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:12px 0}
 .join input{height:52px;background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:0 14px;font-size:20px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;text-align:center;direction:ltr}
 .join input::placeholder{letter-spacing:.05em;font-weight:400;font-size:16px;color:var(--dim)}
 .join input:focus{border-color:var(--hot);outline:none}
 .or{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:14px;margin:18px 0 6px}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
-.practice{background:none;border:0;color:var(--bone);text-decoration:underline;text-underline-offset:4px;padding:12px 0;font-size:15px}
-.err{color:var(--red);font-size:14px;min-height:21px;margin:4px 0 0}
-.how{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--dim);display:grid;gap:6px}
+.links{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center}
+.linkbtn{background:none;border:0;color:var(--bone);text-decoration:underline;text-underline-offset:4px;padding:12px 0;font-size:15px}
+.linkbtn.hot{color:var(--hot)}
+.ios-tip{font-size:13px;color:var(--dim);margin:2px 0 0}
+.how{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--dim);display:grid;gap:6px}
 .how b{color:var(--bone);font-weight:500}
 .credit{margin-top:18px;font-size:13px;color:#6d6a61}
-@media (max-width:760px){
-  .home-wrap{grid-template-columns:minmax(0,1fr)}
-  .poster{max-width:260px;max-height:none}
-}
-@media (max-height:520px) and (orientation:landscape){
-  .poster{max-height:80vh}
-  .lede{margin:8px 0 14px}
-  .how{display:none}
-}
+@media (max-width:760px){.home-wrap{grid-template-columns:minmax(0,1fr)}.poster{max-width:240px;max-height:none}}
+@media (max-height:520px) and (orientation:landscape){.poster{max-height:80vh}.lede{margin:8px 0 14px}.how{display:none}}
 </style>
 <section id="home" class="screen on" aria-labelledby="brandTitle">
   <div class="home-wrap">
     <div class="poster" aria-hidden="true">
       <svg viewBox="0 0 400 400">
-        <defs>
-          <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0" stop-color="#ff6a1a" stop-opacity=".28"/>
-            <stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
+        <defs><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff6a1a" stop-opacity=".28"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient></defs>
         <circle cx="200" cy="200" r="190" fill="url(#glow)"/>
-        <!-- figure silhouette -->
-        <g fill="#232720">
-          <circle cx="200" cy="118" r="34"/>
-          <path d="M146 168q54-22 108 0l18 104-26 6-10-70-4 90 14 92h-34l-12-86-12 86h-34l14-92-4-90-10 70-26-6z"/>
-        </g>
-        <!-- hit zones hint -->
+        <g fill="#232720"><circle cx="200" cy="118" r="34"/><path d="M146 168q54-22 108 0l18 104-26 6-10-70-4 90 14 92h-34l-12-86-12 86h-34l14-92-4-90-10 70-26-6z"/></g>
         <circle cx="200" cy="118" r="44" fill="none" stroke="#ff2d3a" stroke-width="2" stroke-dasharray="4 6"/>
         <text x="252" y="92" fill="#ff2d3a" font-family="Rubik" font-weight="700" font-size="22">100</text>
         <text x="262" y="196" fill="#ece7dc" font-family="Rubik" font-weight="700" font-size="18" opacity=".8">25</text>
-        <!-- reticle -->
-        <g stroke="#ece7dc" stroke-width="3" stroke-linecap="round">
-          <line x1="200" y1="62" x2="200" y2="90"/><line x1="200" y1="146" x2="200" y2="174"/>
-          <line x1="144" y1="118" x2="172" y2="118"/><line x1="228" y1="118" x2="256" y2="118"/>
-        </g>
+        <g stroke="#ece7dc" stroke-width="3" stroke-linecap="round"><line x1="200" y1="62" x2="200" y2="90"/><line x1="200" y1="146" x2="200" y2="174"/><line x1="144" y1="118" x2="172" y2="118"/><line x1="228" y1="118" x2="256" y2="118"/></g>
         <circle cx="200" cy="118" r="4" fill="#ff6a1a"/>
         <circle cx="200" cy="200" r="182" fill="none" stroke="#2b2f27" stroke-width="2"/>
         <circle cx="200" cy="200" r="150" fill="none" stroke="#2b2f27" stroke-width="1" stroke-dasharray="2 10"/>
       </svg>
     </div>
-
     <div>
       <h1 id="brandTitle" class="brand"><span class="en">HOLY SHOT</span><span class="ar">هولي شوت</span></h1>
-      <p class="lede">صاحبك قدامك في الأوضة، والمسدس في موبايلك. نشّن على الراس وخد 100، والجسم 25. اللي يخلّص الـ 500 الأول يكسب الجولة.</p>
-
+      <p class="lede">صحابك قدامك في الأوضة، والسلاح في موبايلك. مسدس أو شوتجن أو قنّاصة، ودرع يصد الضرب. 1 ضد 1، أو 2 ضد 2، أو كله ضد كله.</p>
       <label class="field"><span>اسمك في الماتش</span>
         <input id="nameIn" maxlength="14" autocomplete="nickname" placeholder="مثلاً: لوكا">
       </label>
-
       <button id="createBtn" class="btn primary block" type="button">إنشاء غرفة جديدة</button>
-
       <div class="or">أو ادخل غرفة صاحبك</div>
       <form id="joinForm" class="join">
         <input id="codeIn" maxlength="5" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="اكتب الكود" aria-label="كود الغرفة">
         <button id="joinBtn" class="btn" type="submit">دخول</button>
       </form>
       <p id="homeErr" class="err" role="alert"></p>
-
-      <button id="practiceBtn" class="practice" type="button">جرّب لوحدك في وضع التدريب</button>
-
+      <div class="links">
+        <button id="practiceBtn" class="linkbtn" type="button">تدريب لوحدك</button>
+        <button id="boardBtn" class="linkbtn" type="button">الترتيب 🏆</button>
+        <button id="installBtn" class="linkbtn hot" type="button" hidden>نزّلها كتطبيق 📲</button>
+      </div>
+      <p id="iosTip" class="ios-tip" hidden>على الآيفون: افتحها من سفاري ← زرار المشاركة ⬆️ ← Add to Home Screen</p>
       <div class="how">
-        <div><b>الاتنين لازم يفتحوا اللعبة من الموبايل</b> ويسمحوا بالكاميرا.</div>
-        <div><b>الأفضل تكونوا على نفس الواي فاي</b> عشان الاتصال يبقى أسرع.</div>
-        <div><b>امسك الموبايل بالعرض</b> ووجّه الكاميرا الخلفية على خصمك.</div>
+        <div><b>كل لاعب يفتح اللعبة من موبايله</b> ويسمح بالكاميرا.</div>
+        <div><b>في 2 ضد 2 وكله ضد كله</b> كل واحد يسجّل لون تيشيرته عشان اللعبة تعرف مين اللي اتضرب.</div>
+        <div><b>الأفضل تكونوا على نفس الواي فاي</b>، وامسك الموبايل بالعرض.</div>
       </div>
       <p class="credit">Built with ❤ by programmer Malik El-Bialy</p>
     </div>
   </div>
 </section>
 
+<!-- ============ LEADERBOARD ============ -->
+<style>
+#board{background:var(--ink);overflow-y:auto;padding:calc(16px + var(--sa-t)) calc(16px + var(--sa-r)) calc(24px + var(--sa-b)) calc(16px + var(--sa-l))}
+.board-wrap{width:100%;max-width:860px;margin:0 auto}
+.board-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.board-head h2{font-family:Lalezar,Rubik;font-weight:400;font-size:clamp(34px,6vw,52px);line-height:1;margin:0}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:none;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--bone);color:var(--ink);border-color:var(--bone);font-weight:700}
+.lb{width:100%;border-collapse:collapse;font-size:15px}
+.lb th{font-size:12px;color:var(--dim);font-weight:500;text-align:start;padding:8px 6px;border-bottom:1px solid var(--line)}
+.lb td{padding:12px 6px;border-bottom:1px solid var(--line)}
+.lb td.n,.lb th.n{text-align:center;font-variant-numeric:tabular-nums}
+.lb .rk{width:36px;color:var(--dim);font-weight:700}
+.lb tr.top1 .rk{color:var(--hot)}
+.lb tr.me td{background:#1d1a12}
+.lb .nm{font-weight:700}
+.lb .wins{color:var(--hot);font-weight:700;font-size:17px}
+.lb-msg{color:var(--dim);padding:28px 0;text-align:center}
+.lb-note{font-size:13px;color:var(--dim);margin-top:12px}
+@media(max-width:560px){.lb .hideS{display:none}}
+</style>
+<section id="board" class="screen" aria-labelledby="boardTitle">
+  <div class="board-wrap">
+    <div class="board-head">
+      <h2 id="boardTitle">الترتيب</h2>
+      <button id="boardBack" class="btn sm" type="button">رجوع</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button id="tabAll" role="tab" aria-selected="true" type="button">الكل</button>
+      <button id="tabFriends" role="tab" aria-selected="false" type="button">أنا وصحابي</button>
+    </div>
+    <div id="lbBody"><p class="lb-msg">بيحمّل…</p></div>
+    <p class="lb-note">الترتيب بعدد مرات المكسب، وبعدين عدد القتلات. "صحابك" هم أي حد لعبت معاه ماتش من الموبايل ده.</p>
+  </div>
+</section>
+
 <!-- ============ LOBBY ============ -->
 <style>
 #lobby{background:var(--ink);overflow-y:auto;padding:calc(16px + var(--sa-t)) calc(16px + var(--sa-r)) calc(16px + var(--sa-b)) calc(16px + var(--sa-l))}
-.lobby-wrap{width:100%;max-width:1000px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,4vw,40px);align-items:center}
+.lobby-wrap{width:100%;max-width:1040px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(16px,4vw,40px);align-items:start}
 .code-label{color:var(--dim);font-size:14px;margin:0 0 4px}
-.code{font-family:Rubik;font-weight:700;font-size:clamp(48px,9vw,84px);letter-spacing:.18em;line-height:1;direction:ltr;text-align:right;margin:0 0 14px;color:var(--hot)}
+.code{font-family:Rubik;font-weight:700;font-size:clamp(44px,8vw,78px);letter-spacing:.18em;line-height:1;direction:ltr;text-align:right;margin:0 0 12px;color:var(--hot)}
 .code.wait{color:var(--dim);font-size:22px;letter-spacing:0}
-.share{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
-.share .btn{height:44px;padding:0 16px;font-size:15px}
-.wa{background:#1f3b2b;border-color:#2c5a3e;color:var(--bone);text-decoration:none}
-.players{list-style:none;margin:0 0 20px;padding:0;border-top:1px solid var(--line)}
-.players li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.share{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.wa{background:#1f3b2b;border-color:#2c5a3e}
+.modes{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.modes button{height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:none;font-size:15px}
+.modes button[aria-pressed=true]{background:var(--bone);color:var(--ink);border-color:var(--bone);font-weight:700}
+.modes button:disabled{cursor:default}
+.modes button:disabled[aria-pressed=false]{opacity:.45}
+.players{list-style:none;margin:0 0 16px;padding:0;border-top:1px solid var(--line)}
+.players li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);min-height:56px}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--line)}
 .dot.on{background:var(--ok)}
 .pname{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pstate{font-size:13px;color:var(--dim)}
+.pname .tag{font-size:12px;color:var(--dim);font-weight:400}
+.pside{display:flex;align-items:center;gap:8px}
+.pstate{font-size:13px;color:var(--dim);white-space:nowrap}
 .pstate.ok{color:var(--ok)}
-.tag{font-size:12px;color:var(--dim);font-weight:400}
+.swatch{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.4);flex:none}
+.team{font-size:12px;font-weight:700;padding:3px 8px;border-radius:4px;border:1px solid}
+.team.t0{color:#ffb38a;border-color:#7a3d1c}
+.team.t1{color:#9cc4ff;border-color:#2b4a7a}
+.team-btn{height:32px;padding:0 10px;border-radius:6px;border:1px solid var(--line);background:none;font-size:13px}
 .preview{position:relative;aspect-ratio:16/10;background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
 .preview video{width:100%;height:100%;object-fit:cover}
-.preview .pv-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--dim);font-size:15px}
-.preview .flip{position:absolute;bottom:10px;left:10px;height:40px;padding:0 14px;border-radius:20px;background:rgba(13,15,12,.7);border:1px solid rgba(236,231,220,.25);font-size:14px}
+.pv-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--dim);font-size:15px}
+.pv-box{position:absolute;left:30%;right:30%;top:38%;bottom:6%;border:2px dashed var(--hot);border-radius:8px}
+.pv-say{position:absolute;left:0;right:0;top:10px;text-align:center;font-weight:700;text-shadow:0 1px 4px #000}
+.flip{position:absolute;bottom:10px;left:10px;height:40px;padding:0 14px;border-radius:20px;background:rgba(13,15,12,.7);border:1px solid rgba(236,231,220,.25);font-size:14px}
+.color-row{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.color-row p{margin:0;font-size:13px;color:var(--dim);flex:1 1 200px}
 .loadbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px}
 .loadbar i{display:block;height:100%;width:0;background:var(--hot);transition:width .2s}
 .loadtxt{font-size:13px;color:var(--dim);margin-top:6px}
 .lobby-actions{display:flex;gap:10px;flex-wrap:wrap}
 .lobby-actions .btn.primary{flex:1}
+.hint{color:var(--dim);font-size:14px;min-height:21px;margin:8px 0 0}
 @media (max-width:760px){.lobby-wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="lobby" class="screen" aria-labelledby="lobbyTitle">
@@ -166,24 +207,36 @@ button{cursor:pointer}
       <h2 id="lobbyTitle" class="code-label">كود الغرفة</h2>
       <p id="roomCode" class="code wait">بيجهّز…</p>
       <div id="shareRow" class="share" hidden>
-        <button id="copyBtn" class="btn" type="button">انسخ اللينك</button>
-        <a id="waBtn" class="btn wa" href="#" target="_blank" rel="noopener">ابعته واتساب</a>
+        <button id="copyBtn" class="btn sm" type="button">انسخ اللينك</button>
+        <a id="waBtn" class="btn sm wa" href="#" target="_blank" rel="noopener">ابعته واتساب</a>
+      </div>
+      <div class="modes" id="modes" role="group" aria-label="نوع الماتش">
+        <button type="button" data-mode="1v1">1 ضد 1</button>
+        <button type="button" data-mode="2v2">2 ضد 2</button>
+        <button type="button" data-mode="ffa">كله ضد كله</button>
       </div>
       <ul class="players" id="players"></ul>
       <div class="lobby-actions">
         <button id="startBtn" class="btn primary" type="button" disabled>ابدأ الماتش</button>
         <button id="leaveBtn" class="btn" type="button">خروج</button>
       </div>
-      <p id="lobbyHint" class="err" style="color:var(--dim)"></p>
+      <p id="lobbyHint" class="hint" role="status"></p>
     </div>
     <div>
       <div class="preview">
         <video id="pv" playsinline muted autoplay></video>
         <div id="pvMsg" class="pv-msg">هنطلب إذن الكاميرا…</div>
+        <div id="pvBox" class="pv-box" hidden></div>
+        <div id="pvSay" class="pv-say" hidden></div>
         <button id="flipBtn" class="flip" type="button" hidden>قلب الكاميرا</button>
       </div>
       <div class="loadbar" aria-hidden="true"><i id="loadFill"></i></div>
       <div id="loadTxt" class="loadtxt">بيحمّل كاشف الجسم…</div>
+      <div class="color-row" id="colorRow" hidden>
+        <span class="swatch" id="mySwatch" style="background:transparent"></span>
+        <p id="colorTxt">في الوضع ده لازم تسجّل لون تيشيرتك.</p>
+        <button id="colorBtn" class="btn sm" type="button">سجّل لون التيشيرت 👕</button>
+      </div>
     </div>
   </div>
 </section>
@@ -200,43 +253,57 @@ button{cursor:pointer}
 .menu-btn{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);background:rgba(0,0,0,.25);display:grid;place-items:center}
 .menu-btn svg{width:14px;height:14px}
 .clock{font-weight:500;font-size:14px;font-style:italic;text-shadow:0 1px 3px #000;min-width:44px}
+.feed{top:calc(58px + var(--sa-t));left:calc(14px + var(--sa-l));display:grid;gap:3px;direction:rtl;font-size:12px}
+.feed div{background:rgba(0,0,0,.55);padding:3px 8px;white-space:nowrap;animation:feed 4.5s forwards}
+.feed b{color:var(--hot);font-weight:700}
+@keyframes feed{0%{opacity:0}6%{opacity:1}85%{opacity:1}100%{opacity:0}}
 
 .bars{top:calc(12px + var(--sa-t));left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:flex-start}
-.pbar{width:clamp(96px,17vw,170px);text-align:center}
-.pbar .nm{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.pbar{width:clamp(80px,15vw,160px);text-align:center;transition:opacity .2s}
+.bars.many .pbar{width:clamp(62px,11vw,120px)}
+.pbar .nm{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .pbar .trk{height:7px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);margin-top:3px;overflow:hidden}
 .pbar .fill{height:100%;background:var(--bone);transition:width .2s;width:100%}
 .pbar.foe .fill{background:var(--red)}
+.pbar.mate .fill{background:var(--blue)}
+.pbar.sh .trk{border-color:var(--blue);box-shadow:0 0 0 2px rgba(103,166,255,.5)}
+.pbar.dead{opacity:.35}
 .pips{display:flex;gap:4px;justify-content:center;margin-top:4px}
 .pips i{width:7px;height:7px;border-radius:50%;border:1px solid rgba(255,255,255,.6)}
 .pips i.won{background:var(--hot);border-color:var(--hot)}
-.round-lbl{top:calc(54px + var(--sa-t));left:50%;transform:translateX(-50%);direction:rtl;font-size:11px;color:rgba(255,255,255,.7);text-shadow:0 1px 3px #000}
-
-.banner{top:calc(74px + var(--sa-t));left:50%;transform:translateX(-50%);background:rgba(10,10,10,.72);border-left:3px solid var(--ok);padding:5px 12px;font-size:12px;font-weight:700;letter-spacing:.02em;white-space:nowrap;opacity:0;transition:opacity .2s;direction:rtl}
+.round-lbl{top:calc(56px + var(--sa-t));left:50%;transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,.75);text-shadow:0 1px 3px #000;direction:rtl;white-space:nowrap}
+.banner{top:calc(76px + var(--sa-t));left:50%;transform:translateX(-50%);background:rgba(10,10,10,.72);border-left:3px solid var(--ok);padding:5px 12px;font-size:12px;font-weight:700;white-space:nowrap;opacity:0;transition:opacity .2s;direction:rtl}
 .banner.on{opacity:1}
 
-.hpv{left:calc(22px + var(--sa-l));top:50%;transform:translateY(-58%);display:flex;flex-direction:column;align-items:center;gap:6px}
+.hpv{left:calc(22px + var(--sa-l));top:50%;transform:translateY(-62%);display:flex;flex-direction:column;align-items:center;gap:6px}
 .hpv b{font-size:11px;text-shadow:0 1px 3px #000}
-.hpv .tube{width:5px;height:min(36vh,200px);background:rgba(0,0,0,.4);position:relative;outline:1px solid rgba(255,255,255,.25)}
+.hpv .tube{width:5px;height:min(32vh,190px);background:rgba(0,0,0,.4);position:relative;outline:1px solid rgba(255,255,255,.25)}
 .hpv .tube i{position:absolute;left:0;right:0;bottom:0;background:var(--bone);transition:height .2s}
 .hpv.low .tube i{background:var(--red);animation:pulse .7s infinite alternate}
 @keyframes pulse{to{opacity:.4}}
 
-.ammo{right:calc(26px + var(--sa-r));top:50%;transform:translateY(-62%);display:flex;flex-direction:column;align-items:center;gap:6px}
+.ammo{right:calc(26px + var(--sa-r));top:50%;transform:translateY(-66%);display:flex;flex-direction:column;align-items:center;gap:6px}
 .ammo b{font-size:15px;text-shadow:0 1px 3px #000}
 .ammo b small{font-size:10px;opacity:.75}
 .mag{display:flex;flex-direction:column-reverse;gap:2px}
 .mag i{width:14px;height:5px;background:var(--bone);box-shadow:0 0 2px #000}
+.mag.few i{height:14px}
 .mag i.out{background:rgba(255,255,255,.18)}
 .ammo.reload b{color:var(--hot)}
-.reload-btn{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);background:rgba(0,0,0,.25);display:grid;place-items:center;margin-top:6px}
-.reload-btn svg{width:18px;height:18px}
+.round-btn{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);background:rgba(0,0,0,.25);display:grid;place-items:center}
+.round-btn svg{width:18px;height:18px}
 
 .ctrl{bottom:calc(26px + var(--sa-b));width:clamp(74px,12vw,96px);height:clamp(74px,12vw,96px);border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(0,0,0,.12);font-size:12px;font-weight:700;letter-spacing:.06em;color:#fff;text-shadow:0 1px 2px #000;touch-action:none}
 .ctrl:active,.ctrl.held{background:rgba(255,255,255,.22)}
 #aimBtn{left:calc(9vw + var(--sa-l))}
 #fireBtn{right:calc(9vw + var(--sa-r))}
 #aimBtn.held{border-color:var(--hot)}
+.mini{width:58px;height:58px;border-radius:50%;border:1.5px solid rgba(255,255,255,.8);background:rgba(0,0,0,.2);color:#fff;font-size:10px;font-weight:700;letter-spacing:.04em;text-shadow:0 1px 2px #000;display:grid;place-items:center;--cd:0;touch-action:none;bottom:calc(26px + var(--sa-b) + clamp(74px,12vw,96px) + 12px)}
+.mini svg{width:22px;height:22px}
+#shieldBtn{left:calc(9vw + var(--sa-l) + clamp(74px,12vw,96px) - 40px);background:conic-gradient(rgba(0,0,0,.6) calc(var(--cd) * 360deg),rgba(0,0,0,.2) 0)}
+#weaponBtn{right:calc(9vw + var(--sa-r) + clamp(74px,12vw,96px) - 40px);width:auto;min-width:58px;padding:0 10px;border-radius:29px}
+#shieldBtn.active{border-color:var(--blue);box-shadow:0 0 0 3px rgba(103,166,255,.45)}
+#shieldBtn:disabled{opacity:.7}
 
 .xh{left:50%;top:50%;width:0;height:0;--g:14px}
 .xh i{position:absolute;background:#fff;box-shadow:0 0 2px rgba(0,0,0,.9);transition:transform .12s}
@@ -246,6 +313,8 @@ button{cursor:pointer}
 .xh .l{left:calc(-1 * var(--g) - 10px)}.xh .r{left:var(--g)}
 .xh .c{width:3px;height:3px;left:-1.5px;top:-1.5px;border-radius:50%}
 .xh.aim{--g:6px}
+.xh.wide{--g:34px}
+.xh.wide.aim{--g:24px}
 .xh.body i{background:var(--hot)}
 .xh.head i{background:var(--red)}
 
@@ -256,22 +325,38 @@ button{cursor:pointer}
 .hm i:nth-child(3){transform:rotate(225deg) translateY(-15px)}
 .hm i:nth-child(4){transform:rotate(315deg) translateY(-15px)}
 .hm.head i{background:var(--red)}
+.hm.blocked i{background:var(--blue)}
 .hm.go{animation:hm .32s ease-out}
 @keyframes hm{0%{opacity:1;transform:scale(1.35)}100%{opacity:0;transform:scale(1)}}
-
-.dmg{left:50%;top:50%;font-weight:700;font-size:22px;text-shadow:0 1px 4px #000;transform:translate(14px,-56px);animation:dmg .7s ease-out forwards}
-.dmg.head{color:#fff;font-size:30px}
+.dmg{left:50%;top:50%;font-weight:700;font-size:22px;text-shadow:0 1px 4px #000;transform:translate(14px,-56px);animation:dmg .7s ease-out forwards;white-space:nowrap}
+.dmg.head{font-size:30px}
+.dmg.blocked{color:var(--blue);font-size:16px}
+.dmg.mate{color:var(--blue);font-size:14px;direction:rtl}
 @keyframes dmg{0%{opacity:0;transform:translate(14px,-40px) scale(.7)}15%{opacity:1;transform:translate(14px,-58px) scale(1.1)}100%{opacity:0;transform:translate(22px,-90px) scale(1)}}
 
-.gun{left:50%;bottom:-2%;width:min(30vw,52vh,290px);transform-origin:50% 100%;transition:transform .16s ease-out}
+.dir{left:50%;top:50%;width:0;height:0;opacity:0}
+.dir i{position:absolute;left:-22px;top:-130px;width:0;height:0;border-left:22px solid transparent;border-right:22px solid transparent;border-bottom:26px solid rgba(255,45,58,.85);filter:drop-shadow(0 0 4px rgba(0,0,0,.6))}
+.dir.go{animation:dir 1.3s ease-out}
+@keyframes dir{0%,40%{opacity:1}100%{opacity:0}}
+
+.gun{left:50%;bottom:-2%;width:min(30vw,52vh,290px);transform-origin:50% 100%;transition:transform .16s ease-out,opacity .12s}
 .gun svg{width:100%;display:block}
 .gun.kick{animation:kick .14s ease-out}
 @keyframes kick{30%{transform:translateY(-6%) rotate(-4deg)}}
+.gun.big.kick{animation:kickbig .22s ease-out}
+@keyframes kickbig{30%{transform:translateY(-10%) rotate(-7deg)}}
 .gun.aim{transform:translateX(-14%) translateY(4%) scale(1.06)}
-.gun.reloading{transform:translateY(38%) rotate(-18deg)}
+.gun.down{transform:translateY(42%) rotate(-18deg)}
+.gun.scoped{opacity:0}
 .flash-g{opacity:0}
 .gun.kick .flash-g{animation:flash .09s linear}
 @keyframes flash{0%{opacity:1}100%{opacity:0}}
+
+.scope{inset:0;display:none;background:radial-gradient(circle at 50% 50%,transparent 0 37vmin,#000 37.4vmin)}
+.scope.on{display:block}
+.scope::before,.scope::after{content:"";position:absolute;background:rgba(0,0,0,.85)}
+.scope::before{left:50%;top:calc(50% - 37vmin);height:74vmin;width:1.5px;margin-left:-.75px}
+.scope::after{top:50%;left:calc(50% - 37vmin);width:74vmin;height:1.5px;margin-top:-.75px}
 
 .vig{inset:0;opacity:0;background:radial-gradient(ellipse at center,rgba(255,45,58,0) 45%,rgba(255,45,58,.65) 100%)}
 .vig.go{animation:vig .45s ease-out}
@@ -280,26 +365,35 @@ button{cursor:pointer}
 .hex.r{right:0}.hex.l{left:0}
 .hex.go{animation:hex .6s ease-out}
 @keyframes hex{0%{opacity:.95}100%{opacity:0}}
+.hex.full{left:0;right:0;top:0;bottom:0;width:auto;opacity:0;transition:opacity .25s;-webkit-mask-image:radial-gradient(ellipse at center,transparent 35%,#000 85%);mask-image:radial-gradient(ellipse at center,transparent 35%,#000 85%)}
+.hex.full.on{opacity:.9}
 
 .ov{inset:0;display:none;place-items:center;text-align:center;background:rgba(5,6,5,.55);pointer-events:auto;direction:rtl}
 .ov.on{display:grid}
-.ov .big{font-family:Lalezar,Rubik,sans-serif;font-size:clamp(56px,13vw,130px);line-height:1;text-shadow:0 4px 18px rgba(0,0,0,.6)}
+.ov .big{font-family:Lalezar,Rubik,sans-serif;font-size:clamp(52px,12vw,124px);line-height:1;text-shadow:0 4px 18px rgba(0,0,0,.6)}
 .ov .sub{font-size:16px;color:var(--bone);margin-top:8px;text-shadow:0 1px 3px #000}
-.ov .score{font-weight:700;font-size:28px;margin-top:10px;direction:ltr}
-.ov .acts{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.ov .score{font-weight:700;font-size:26px;margin-top:10px;direction:ltr}
+.ov .score.list{direction:rtl;font-size:17px;font-weight:500;display:grid;gap:2px}
+.ov .acts{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
 .ov .win{color:var(--hot)}
 .ov .lose{color:var(--red)}
 .ov .count{color:#fff;animation:pop .9s ease-out}
 @keyframes pop{0%{transform:scale(1.6);opacity:0}25%{transform:scale(1);opacity:1}}
-
-.sheet{background:var(--ink);border:1px solid var(--line);border-radius:14px;padding:22px;min-width:min(320px,86vw);display:grid;gap:10px}
+.sheet{background:var(--ink);border:1px solid var(--line);border-radius:14px;padding:22px;min-width:min(320px,86vw);max-height:92vh;overflow:auto;display:grid;gap:10px}
 .sheet h3{margin:0 0 6px;font-family:Lalezar,Rubik;font-weight:400;font-size:30px}
+.deadmsg{bottom:calc(140px + var(--sa-b));left:50%;transform:translateX(-50%);background:rgba(10,10,10,.8);padding:8px 16px;font-size:14px;font-weight:700;direction:rtl;white-space:nowrap}
 .rotate{top:calc(150px + var(--sa-t));left:50%;transform:translateX(-50%);background:rgba(10,10,10,.75);padding:6px 12px;font-size:12px;border-radius:4px;direction:rtl;display:none}
-@media (orientation:portrait){.rotate{display:block}.gun{left:44%;width:min(50vw,34vh,300px)}.bars{top:calc(62px + var(--sa-t))}.round-lbl{top:calc(104px + var(--sa-t))}.banner{top:calc(124px + var(--sa-t))}.rotate{top:calc(160px + var(--sa-t))}}
+@media (orientation:portrait){
+  .rotate{display:block}.gun{left:44%;width:min(50vw,34vh,300px)}
+  .bars{top:calc(62px + var(--sa-t))}.round-lbl{top:calc(106px + var(--sa-t))}.banner{top:calc(126px + var(--sa-t))}.rotate{top:calc(162px + var(--sa-t))}
+  .feed{top:calc(200px + var(--sa-t))}
+}
 </style>
 <section id="game" class="screen" aria-label="الماتش">
   <video id="cam" playsinline muted autoplay></video>
   <div class="hud">
+    <div class="hex full" id="shieldFx"></div>
+    <div class="scope" id="scope"></div>
     <div class="vig" id="vig"></div>
     <div class="hex r" id="hexR"></div>
     <div class="hex l" id="hexL"></div>
@@ -310,54 +404,35 @@ button{cursor:pointer}
       </button>
       <span id="clock" class="clock">01:30</span>
     </div>
+    <div class="feed" id="feed" aria-live="polite"></div>
 
-    <div class="bars">
-      <div class="pbar me"><span class="nm">YOU</span><div class="trk"><div class="fill" id="meFill"></div></div><div class="pips" id="mePips"></div></div>
-      <div class="pbar foe"><span class="nm" id="foeName">ENEMY</span><div class="trk"><div class="fill" id="foeFill"></div></div><div class="pips" id="foePips"></div></div>
-    </div>
+    <div class="bars" id="bars"></div>
     <div class="round-lbl" id="roundLbl"></div>
     <div class="banner" id="banner">خلّي الخصم جوه الكادر</div>
 
     <div class="hpv" id="hpv"><b id="hpNum">500</b><div class="tube"><i id="hpFill" style="height:100%"></i></div></div>
 
     <div class="ammo" id="ammo">
-      <b><span id="ammoNum">17</span><small>/17</small></b>
+      <b><span id="ammoNum">17</span><small id="ammoMax">/17</small></b>
       <div class="mag" id="mag"></div>
-      <button id="reloadBtn" class="reload-btn" type="button" aria-label="تعمير">
+      <button id="reloadBtn" class="round-btn" type="button" aria-label="تعمير">
         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
       </button>
     </div>
 
     <div class="xh" id="xh"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="c"></i></div>
     <div class="hm" id="hm"><i></i><i></i><i></i><i></i></div>
+    <div class="dir" id="dir"><i></i></div>
 
-    <div class="gun" id="gun" aria-hidden="true">
-      <svg viewBox="0 0 300 330">
-        <g class="flash-g">
-          <path d="M150 6 162 40 196 22 172 52 210 62 170 70 186 100 150 78 114 100 130 70 90 62 128 52 104 22 138 40z" fill="#ffd27a" opacity=".95"/>
-          <circle cx="150" cy="60" r="16" fill="#fff6d8"/>
-        </g>
-        <!-- slide -->
-        <path d="M118 92h64l12 104H106z" fill="#2a2c2e"/>
-        <path d="M118 92h64l3 26h-70z" fill="#3a3d40"/>
-        <rect x="143" y="80" width="14" height="16" rx="2" fill="#ff7a1f"/>
-        <path d="M112 118h76l2 10h-80z" fill="#1c1d1f"/>
-        <path d="M120 150h60M118 160h64M116 170h68" stroke="#1a1b1c" stroke-width="3"/>
-        <!-- frame -->
-        <path d="M104 190h92l6 40H98z" fill="#1d1e20"/>
-        <!-- glove: support hand -->
-        <path d="M60 330c-6-60 8-108 40-128 18-10 34-6 44 4l6 40c-10 18-14 40-14 84z" fill="#232427"/>
-        <path d="M96 214c14-6 30-4 42 4" stroke="#323438" stroke-width="5" fill="none" stroke-linecap="round"/>
-        <!-- glove: grip hand -->
-        <path d="M150 228c26-14 58-12 78 6 22 22 34 60 36 96H134c-4-40 0-78 16-102z" fill="#2c2d31"/>
-        <path d="M164 236c18-6 38-4 54 8M170 258c16-4 34-2 48 6M174 280c14-2 28 0 40 6" stroke="#3b3d42" stroke-width="5" fill="none" stroke-linecap="round"/>
-        <!-- thumb -->
-        <path d="M156 224c4-22 18-38 34-40 10 0 14 8 10 16-6 14-22 22-36 30z" fill="#303236"/>
-      </svg>
-    </div>
+    <div class="gun" id="gun" aria-hidden="true"></div>
 
     <div class="rotate">لف الموبايل بالعرض عشان تلعب أريح</div>
+    <div class="deadmsg" id="deadMsg" hidden>💀 اتقتلت. استنى الجولة الجاية</div>
 
+    <button id="shieldBtn" class="mini" type="button" aria-label="الدرع">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#9cc4ff" stroke-width="1.8"><path d="M12 2 20 6.5v11L12 22 4 17.5v-11z"/><path d="M12 7l4.3 2.5v5L12 17l-4.3-2.5v-5z"/></svg>
+    </button>
+    <button id="weaponBtn" class="mini" type="button" aria-label="غيّر السلاح">PISTOL</button>
     <button id="aimBtn" class="ctrl" type="button">AIM</button>
     <button id="fireBtn" class="ctrl" type="button">FIRE</button>
 
@@ -368,38 +443,62 @@ button{cursor:pointer}
 <script src="lib/peerjs.min.js"></script><!-- peerjs 1.5.4 -->
 <script type="module">
 {
+/* ================= config ================= */
 const MP = new URL('./lib/mediapipe', location.href).href;   // @mediapipe/tasks-vision 0.10.21, vendored
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+const DB_URL = 'https://holy-shot-default-rtdb.europe-west1.firebasedatabase.app';
 const ID_PREFIX = 'holyshot-v1-';
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const MAX_HP = 500, MAG = 17, FIRE_MS = 240, RELOAD_MS = 1700;
+const MAX_PLAYERS = 4;
+const MAX_HP = 500, MAX_HIT = 300;
 const ROUND_SEC = 90, WINS_NEEDED = 2, MAX_ROUNDS = 5, BETWEEN_MS = 3200;
-const DMG = { head: 100, body: 25, limb: 15 };
-const AIM_ZOOM = 1.6;
-const SPREAD = { hip: 0.022, aim: 0.004 };   // fraction of the shorter screen side
-const LOST_MS = 900;                          // banner after this long without a person
+const LOST_MS = 900;
+const SHIELD_MS = 3000, SHIELD_CD = 12000;
+const SWAP_MS = 380;
+const LOW_HP = 150, ENEMY_LOW = 100;
+const WEAPONS = {
+  pistol:  { key: 'pistol',  label: 'PISTOL',  mag: 17, fireMs: 240,  reloadMs: 1700, dmg: { head: 100, body: 25, limb: 15 }, spread: { hip: .022, aim: .004 }, zoom: 1.6, pellets: 1, kick: 'kick' },
+  shotgun: { key: 'shotgun', label: 'SHOTGUN', mag: 6,  fireMs: 850,  reloadMs: 2400, dmg: { head: 34,  body: 14, limb: 8 },  spread: { hip: .07,  aim: .05 },  zoom: 1.3, pellets: 8, kick: 'big', falloff: true },
+  sniper:  { key: 'sniper',  label: 'SNIPER',  mag: 5,  fireMs: 1300, reloadMs: 2800, dmg: { head: 250, body: 90, limb: 45 }, spread: { hip: .09,  aim: 0 },    zoom: 3,   pellets: 1, kick: 'big', scope: true },
+};
+const WEAPON_ORDER = ['pistol', 'shotgun', 'sniper'];
+// shotgun falloff: shoulder width as a share of frame height. Wide = close.
+const NEAR_SW = .30, FAR_SW = .08, MIN_FALLOFF = .15;
 
 const $ = id => document.getElementById(id);
-const screens = ['home', 'lobby', 'game'];
-const show = id => screens.forEach(s => $(s).classList.toggle('on', s === id));
+const SCREENS = ['home', 'board', 'lobby', 'game'];
+const show = id => SCREENS.forEach(s => $(s).classList.toggle('on', s === id));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-/* ---------------- state ---------------- */
-const S = {
-  name: '', role: null, code: '', peer: null, conn: null,
-  oppName: 'ENEMY', oppReady: false, meReady: false,
-  camOk: false, modelOk: false, facing: 'environment', mirrored: false, stream: null,
-  phase: 'idle', round: 0, score: { host: 0, guest: 0 }, roundEndsAt: 0, roundStartedAt: 0,
-  me: MAX_HP, opp: MAX_HP, ammo: MAG, reloading: false, aiming: false, lastShot: 0,
-  firing: false, lastSeen: 0, rematch: { me: false, opp: false }, wake: null,
-  shots: 0, hits: 0,
+/* ================= local identity ================= */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
-
-/* ---------------- storage (optional) ---------------- */
-try { $('nameIn').value = localStorage.getItem('hs-name') || ''; } catch {}
+let PID = store.get('hs-pid', null);
+if (!PID || !/^[a-z0-9]{12}$/.test(PID)) { PID = Array.from({ length: 12 }, () => 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random() * 36)]).join(''); store.set('hs-pid', PID); }
+$('nameIn').value = store.get('hs-name', '');
 const params = new URLSearchParams(location.search);
 if (params.get('room')) $('codeIn').value = params.get('room').toUpperCase().slice(0, 5);
 
-/* ---------------- audio ---------------- */
+/* ================= state ================= */
+const S = {
+  role: null, myId: null, code: '', peer: null, hostConn: null, conns: new Map(),
+  mode: '1v1', players: {}, // id -> {id,pid,name,team,color,ready,hp,alive,shield}
+  camOk: false, modelOk: false, modelErr: false, facing: 'environment', mirrored: false, stream: null,
+  myColor: null,
+  phase: 'idle', round: 0, score: {}, roundEndsAt: 0, roundStartedAt: 0,
+  weapon: 'pistol', ammo: {}, reloading: false, swapping: false, aiming: false, lastShot: 0, firing: false,
+  shieldUntil: 0, shieldReadyAt: 0, lastSeen: 0, lastBeat: 0,
+  heading: null, rematch: new Set(), wake: null,
+  stat: { shots: 0, hits: 0, headshots: 0, kills: 0, deaths: 0 },
+};
+const me = () => S.players[S.myId];
+const side = id => S.mode === '2v2' ? 'T' + (S.players[id]?.team ?? 0) : id;
+const needsColor = () => S.mode !== '1v1';
+
+/* ================= audio ================= */
 let ac = null, noiseBuf = null;
 function audio() {
   if (!ac) {
@@ -430,22 +529,34 @@ function tone(f0, f1, dur, vol, type = 'sine', t0 = 0) {
   o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur);
 }
 const sfx = {
-  shot: () => { noise(0.28, 3200, 'lowpass', 0.9); tone(160, 40, 0.14, 0.7); },
+  pistol: () => { noise(0.28, 3200, 'lowpass', 0.9); tone(160, 40, 0.14, 0.7); },
+  shotgun: () => { noise(0.5, 1800, 'lowpass', 1); tone(110, 30, 0.3, 0.9); },
+  sniper: () => { noise(0.7, 2600, 'lowpass', 1); tone(90, 25, 0.45, 0.9); noise(0.9, 500, 'lowpass', .25, .12); },
   far: () => { noise(0.35, 700, 'lowpass', 0.35); tone(110, 40, 0.16, 0.25); },
   hit: () => tone(1900, 1700, 0.05, 0.25, 'square'),
   head: () => { tone(2400, 2300, 0.05, 0.3, 'square'); tone(3000, 2900, 0.06, 0.25, 'square', 0.06); },
+  blocked: () => tone(700, 1400, 0.12, 0.25, 'triangle'),
   hurt: () => { tone(90, 45, 0.25, 0.8); noise(0.2, 400, 'lowpass', 0.5); },
   empty: () => noise(0.03, 3000, 'highpass', 0.4),
-  reload: () => { noise(0.04, 2500, 'highpass', 0.5, 0.1); noise(0.05, 1800, 'highpass', 0.6, RELOAD_MS / 1000 - 0.25); },
+  reload: ms => { noise(0.04, 2500, 'highpass', 0.5, 0.1); noise(0.05, 1800, 'highpass', 0.6, ms / 1000 - 0.25); },
+  swap: () => noise(0.06, 1500, 'bandpass', 0.5),
+  shieldOn: () => tone(300, 900, 0.35, 0.3, 'triangle'),
+  beat: () => { tone(70, 45, 0.12, 0.6); tone(70, 45, 0.12, 0.45, 'sine', 0.18); },
+  lethal: () => tone(660, 990, 0.18, 0.22, 'square'),
   beep: hi => tone(hi ? 1320 : 880, hi ? 1320 : 880, hi ? 0.35 : 0.12, 0.25, 'square'),
 };
+function say(text, pitch = .7) {
+  try {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US'; u.rate = 1.05; u.pitch = pitch; u.volume = 1;
+    speechSynthesis.speak(u);
+  } catch {}
+}
 const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
 
-/* ---------------- toast via home error / lobby hint ---------------- */
-const homeErr = t => { $('homeErr').textContent = t; };
-const lobbyHint = t => { $('lobbyHint').textContent = t; };
-
-/* ---------------- fullscreen / orientation / wake ---------------- */
+/* ================= device helpers ================= */
 async function goImmersive() {
   try {
     const el = document.documentElement;
@@ -458,46 +569,67 @@ async function keepAwake() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.phase !== 'idle') keepAwake(); });
 
-/* ---------------- camera ---------------- */
+/* compass: heading of the rear camera, degrees clockwise from north */
+let compassOn = false;
+function onOrient(e) {
+  let a = null;
+  if (typeof e.webkitCompassHeading === 'number') a = 360 - e.webkitCompassHeading;
+  else if (e.absolute && e.alpha != null) a = e.alpha;
+  if (a == null || e.beta == null || e.gamma == null) return;
+  const r = Math.PI / 180, A = a * r, B = e.beta * r, G = e.gamma * r;
+  const cA = Math.cos(A), sA = Math.sin(A), cB = Math.cos(B), sB = Math.sin(B), cG = Math.cos(G), sG = Math.sin(G);
+  const vx = -(cA * sG + sA * sB * cG), vy = -(sA * sG - cA * sB * cG);
+  if (Math.hypot(vx, vy) < 0.2) return;           // phone flat: camera points at the floor
+  S.heading = (Math.atan2(vx, vy) / r + 360) % 360;
+}
+async function startCompass() {
+  if (compassOn) return;
+  try {
+    if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      const res = await DeviceOrientationEvent.requestPermission();
+      if (res !== 'granted') return;
+    }
+    if ('ondeviceorientationabsolute' in window) addEventListener('deviceorientationabsolute', onOrient);
+    else addEventListener('deviceorientation', onOrient);
+    compassOn = true;
+  } catch {}
+}
+
+/* ================= camera ================= */
 async function startCam() {
   const msg = $('pvMsg');
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    msg.hidden = false;
     msg.textContent = 'المتصفح ده مش بيدعم الكاميرا. افتح اللعبة من كروم أو سفاري على لينك https.';
     return false;
   }
   if (S.stream) S.stream.getTracks().forEach(t => t.stop());
   try {
-    S.stream = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: { facingMode: { ideal: S.facing }, width: { ideal: 1280 }, height: { ideal: 720 } },
-    });
+    S.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: S.facing }, width: { ideal: 1280 }, height: { ideal: 720 } } });
   } catch (e) {
     S.camOk = false;
     msg.hidden = false;
     msg.textContent = e && e.name === 'NotAllowedError'
       ? 'اتمنع إذن الكاميرا. افتح إعدادات الموقع من جنب اللينك واسمح بالكاميرا، وبعدين اعمل ريفرش.'
       : 'مش قادر أفتح الكاميرا. اتأكد إن مفيش تطبيق تاني ماسكها.';
-    renderLobby();
+    lobbyChanged();
     return false;
   }
-  const settings = S.stream.getVideoTracks()[0].getSettings();
-  const facing = settings.facingMode || (matchMedia('(pointer:coarse)').matches ? S.facing : 'user');
+  const st = S.stream.getVideoTracks()[0].getSettings();
+  const facing = st.facingMode || (matchMedia('(pointer:coarse)').matches ? S.facing : 'user');
   S.mirrored = facing === 'user';
-  for (const v of [$('pv'), $('cam')]) {
-    v.srcObject = S.stream;
-    v.play().catch(() => {});
-  }
+  for (const v of [$('pv'), $('cam')]) { v.srcObject = S.stream; v.play().catch(() => {}); }
   $('pv').style.transform = S.mirrored ? 'scaleX(-1)' : '';
   msg.hidden = true;
   $('flipBtn').hidden = false;
   S.camOk = true;
   applyZoom();
-  renderLobby();
+  lobbyChanged();
   return true;
 }
 $('flipBtn').addEventListener('click', () => { S.facing = S.facing === 'environment' ? 'user' : 'environment'; startCam(); });
 
-/* ---------------- pose model ---------------- */
+/* ================= pose model ================= */
 let landmarker = null, poses = [], lastVideoTime = -1, modelLoading = null;
 function setLoad(p, t) { $('loadFill').style.width = Math.round(p * 100) + '%'; $('loadTxt').textContent = t; }
 async function fetchWithProgress(url) {
@@ -525,26 +657,29 @@ function loadModel() {
       const [{ FilesetResolver, PoseLandmarker }, bytes] = await Promise.all([import(MP + '/vision_bundle.mjs'), fetchWithProgress(MODEL_URL)]);
       setLoad(0.94, 'بيجهّز الكاشف على الموبايل…');
       const files = await FilesetResolver.forVisionTasks(MP + '/wasm');
-      const opts = d => ({ baseOptions: { modelAssetBuffer: bytes, delegate: d }, runningMode: 'VIDEO', numPoses: 2, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+      const opts = d => ({ baseOptions: { modelAssetBuffer: bytes, delegate: d }, runningMode: 'VIDEO', numPoses: 3, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
       try { landmarker = await PoseLandmarker.createFromOptions(files, opts('GPU')); }
       catch { landmarker = await PoseLandmarker.createFromOptions(files, opts('CPU')); }
       S.modelOk = true;
       setLoad(1, 'كاشف الجسم جاهز ✓');
     } catch (e) {
       console.error(e);
-      modelLoading = null;
-      S.modelErr = true;
+      modelLoading = null; S.modelErr = true;
       setLoad(0, 'فشل تحميل كاشف الجسم. اتأكد من النت واعمل ريفرش.');
     }
-    renderLobby();
+    lobbyChanged();
   })();
   return modelLoading;
 }
+function detect(video) {
+  if (!landmarker || video.readyState < 2) return null;
+  try { return landmarker.detectForVideo(video, performance.now()).landmarks || []; } catch { return []; }
+}
 
-/* ---------------- hit testing ---------------- */
+/* ================= hit geometry ================= */
 function dSeg(px, py, a, b) {
   const vx = b.x - a.x, vy = b.y - a.y, L = vx * vx + vy * vy || 1;
-  const t = Math.max(0, Math.min(1, ((px - a.x) * vx + (py - a.y) * vy) / L));
+  const t = clamp(((px - a.x) * vx + (py - a.y) * vy) / L, 0, 1);
   return Math.hypot(px - (a.x + t * vx), py - (a.y + t * vy));
 }
 function inPoly(px, py, pts) {
@@ -556,28 +691,25 @@ function inPoly(px, py, pts) {
   return ins;
 }
 const LIMBS = [[11, 13], [13, 15], [12, 14], [14, 16], [23, 25], [25, 27], [24, 26], [26, 28]];
-// nx, ny: aim point in normalised video coordinates. Returns 'head' | 'body' | 'limb' | null
+const RANK = { head: 3, body: 2, limb: 1 };
+// aim point in normalised video coords -> { zone, i (pose index), near (shoulder width / frame height) } or null
 function zoneAt(nx, ny) {
   const vid = $('cam'), W = vid.videoWidth || 1, H = vid.videoHeight || 1;
   const px = nx * W, py = ny * H;
   let best = null;
-  const rank = { head: 3, body: 2, limb: 1 };
-  for (const lm of poses) {
-    const P = i => ({ x: lm[i].x * W, y: lm[i].y * H, v: lm[i].visibility ?? 1 });
+  poses.forEach((lm, i) => {
+    const P = k => ({ x: lm[k].x * W, y: lm[k].y * H, v: lm[k].visibility ?? 1 });
     const ls = P(11), rs = P(12), lh = P(23), rh = P(24), nose = P(0), le = P(7), re = P(8);
     const sw = Math.max(Math.hypot(ls.x - rs.x, ls.y - rs.y), H * 0.04);
     const sm = { x: (ls.x + rs.x) / 2, y: (ls.y + rs.y) / 2 };
     let z = null;
-    // head: circle around the nose, sized from ears / shoulders
     const r = Math.max(Math.hypot(le.x - re.x, le.y - re.y) * 0.8, sw * 0.34, Math.hypot(nose.x - sm.x, nose.y - sm.y) * 0.55);
     if (Math.hypot(px - nose.x, py - (nose.y - r * 0.15)) < r) z = 'head';
     if (!z) {
-      // torso quad, grown 12% from its centre, plus the neck
       const c = { x: (ls.x + rs.x + lh.x + rh.x) / 4, y: (ls.y + rs.y + lh.y + rh.y) / 4 };
       const grow = p => ({ x: c.x + (p.x - c.x) * 1.12, y: c.y + (p.y - c.y) * 1.12 });
       const hipsSeen = lh.v > 0.3 || rh.v > 0.3;
-      const quad = hipsSeen ? [ls, rs, rh, lh].map(grow)
-        : [ls, rs, { x: rs.x, y: rs.y + sw * 1.4 }, { x: ls.x, y: ls.y + sw * 1.4 }].map(grow);
+      const quad = hipsSeen ? [ls, rs, rh, lh].map(grow) : [ls, rs, { x: rs.x, y: rs.y + sw * 1.4 }, { x: ls.x, y: ls.y + sw * 1.4 }].map(grow);
       if (inPoly(px, py, quad) || dSeg(px, py, nose, sm) < sw * 0.2) z = 'body';
     }
     if (!z) {
@@ -587,179 +719,380 @@ function zoneAt(nx, ny) {
         if (dSeg(px, py, A, B) < sw * 0.17) { z = 'limb'; break; }
       }
     }
-    if (z && (!best || rank[z] > rank[best])) best = z;
-  }
+    if (z && (!best || RANK[z] > RANK[best.zone])) best = { zone: z, i, near: sw / H };
+  });
   return best;
 }
-// screen point (css px) -> normalised video coords, given object-fit:cover + zoom + mirror
 function screenToVideo(sx, sy) {
   const vid = $('cam'), W = innerWidth, H = innerHeight;
   const vw = vid.videoWidth || W, vh = vid.videoHeight || H;
-  const z = S.aiming ? AIM_ZOOM : 1;
-  const s = Math.max(W / vw, H / vh) * z;
+  const s = Math.max(W / vw, H / vh) * zoomNow();
   let nx = 0.5 + (sx - W / 2) / (vw * s);
   const ny = 0.5 + (sy - H / 2) / (vh * s);
   if (S.mirrored) nx = 1 - nx;
   return [nx, ny];
 }
 
-/* ---------------- HUD ---------------- */
-const mag = $('mag');
-mag.innerHTML = Array.from({ length: MAG }, () => '<i></i>').join('');
+/* ================= shirt colour ================= */
+const cnv = document.createElement('canvas');
+const cctx = cnv.getContext('2d', { willReadFrequently: true });
+function rgb2lab([r, g, b]) {
+  const f = c => { c /= 255; return c > 0.04045 ? ((c + 0.055) / 1.055) ** 2.4 : c / 12.92; };
+  const R = f(r), G = f(g), B = f(b);
+  const X = (R * .4124 + G * .3576 + B * .1805) / .95047, Y = R * .2126 + G * .7152 + B * .0722, Z = (R * .0193 + G * .1192 + B * .9505) / 1.08883;
+  const h = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  return [116 * h(Y) - 16, 500 * (h(X) - h(Y)), 200 * (h(Y) - h(Z))].map(v => Math.round(v * 10) / 10);
+}
+function lab2css([L, a, b]) {
+  const fy = (L + 16) / 116, fx = fy + a / 500, fz = fy - b / 200;
+  const inv = t => t ** 3 > 0.008856 ? t ** 3 : (t - 16 / 116) / 7.787;
+  const X = inv(fx) * .95047, Y = inv(fy), Z = inv(fz) * 1.08883;
+  const g = c => { c = c > 0.0031308 ? 1.055 * c ** (1 / 2.4) - 0.055 : 12.92 * c; return clamp(Math.round(c * 255), 0, 255); };
+  return `rgb(${g(X * 3.2406 - Y * 1.5372 - Z * .4986)},${g(-X * .9689 + Y * 1.8758 + Z * .0415)},${g(X * .0557 - Y * .2040 + Z * 1.0570)})`;
+}
+const labDist = (p, q) => Math.hypot((p[0] - q[0]) * 0.5, p[1] - q[1], p[2] - q[2]);
+function sampleTorso(video, lm) {
+  const vw = video.videoWidth, vh = video.videoHeight;
+  if (!vw || !lm) return null;
+  const cw = 96, ch = Math.max(1, Math.round(96 * vh / vw));
+  cnv.width = cw; cnv.height = ch;
+  try { cctx.drawImage(video, 0, 0, cw, ch); } catch { return null; }
+  const ls = lm[11], rs = lm[12], lh = lm[23], rh = lm[24];
+  const x0 = Math.min(ls.x, rs.x), x1 = Math.max(ls.x, rs.x), w = x1 - x0;
+  if (w < 0.03) return null;
+  const top = (ls.y + rs.y) / 2;
+  const hips = (lh.visibility ?? 1) > 0.3 || (rh.visibility ?? 1) > 0.3;
+  const bottom = hips ? (lh.y + rh.y) / 2 : top + w * (vw / vh) * 1.3;
+  const ya = clamp(top + .15 * (bottom - top), 0, 1), yb = clamp(top + .6 * (bottom - top), 0, 1);
+  const xa = clamp(x0 + .22 * w, 0, 1), xb = clamp(x1 - .22 * w, 0, 1);
+  const X0 = Math.floor(xa * cw), X1 = Math.ceil(xb * cw), Y0 = Math.floor(ya * ch), Y1 = Math.ceil(yb * ch);
+  if (X1 - X0 < 1 || Y1 - Y0 < 1) return null;
+  const d = cctx.getImageData(X0, Y0, X1 - X0, Y1 - Y0).data;
+  const R = [], G = [], B = [];
+  for (let i = 0; i < d.length; i += 4) { R.push(d[i]); G.push(d[i + 1]); B.push(d[i + 2]); }
+  const med = a => a.sort((p, q) => p - q)[a.length >> 1];
+  return rgb2lab([med(R), med(G), med(B)]);
+}
+
+/* who is pose i? -> player id, or null when unsure */
+function identify(i) {
+  if (S.role === 'solo') return 'target';
+  const others = Object.values(S.players).filter(p => p.id !== S.myId && p.alive);
+  if (!others.length) return null;
+  if (others.length === 1) return others[0].id;
+  const col = sampleTorso($('cam'), poses[i]);
+  const known = others.filter(p => p.color);
+  if (col && known.length) {
+    let best = null, bd = Infinity;
+    for (const p of known) { const d = labDist(col, p.color); if (d < bd) { bd = d; best = p; } }
+    return best.id;
+  }
+  const enemies = others.filter(p => side(p.id) !== side(S.myId));
+  return enemies.length === 1 ? enemies[0].id : null;
+}
+
+/* ================= HUD ================= */
+const W = () => WEAPONS[S.weapon];
+const zoomNow = () => S.aiming ? W().zoom : 1;
+const PISTOL_SVG = `<path d="M118 92h64l12 104H106z" fill="#2a2c2e"/><path d="M118 92h64l3 26h-70z" fill="#3a3d40"/><rect x="143" y="80" width="14" height="16" rx="2" fill="#ff7a1f"/><path d="M112 118h76l2 10h-80z" fill="#1c1d1f"/><path d="M120 150h60M118 160h64M116 170h68" stroke="#1a1b1c" stroke-width="3"/><path d="M104 190h92l6 40H98z" fill="#1d1e20"/>`;
+const SHOTGUN_SVG = `<rect x="132" y="30" width="36" height="150" rx="6" fill="#2b2d30"/><rect x="138" y="30" width="24" height="150" fill="#35383c"/><circle cx="150" cy="34" r="10" fill="#111"/><rect x="146" y="22" width="8" height="10" rx="2" fill="#ff7a1f"/><rect x="122" y="110" width="56" height="62" rx="8" fill="#6b4529"/><path d="M126 122h48M126 134h48M126 146h48M126 158h48" stroke="#553620" stroke-width="3"/><path d="M104 176h92l8 58H96z" fill="#1d1e20"/>`;
+const SNIPER_SVG = `<rect x="140" y="96" width="20" height="90" fill="#26282b"/><rect x="118" y="44" width="64" height="70" rx="12" fill="#1b1c1e"/><circle cx="150" cy="58" r="24" fill="#0c0d0e" stroke="#3a3d41" stroke-width="5"/><circle cx="150" cy="58" r="12" fill="#1f3550"/><circle cx="144" cy="52" r="4" fill="#9cc4ff" opacity=".7"/><rect x="146" y="20" width="8" height="12" rx="2" fill="#ff7a1f"/><path d="M106 160h88l10 74H96z" fill="#2a3324"/><path d="M110 176h80" stroke="#1f261b" stroke-width="4"/>`;
+const HANDS_SVG = `<path d="M60 330c-6-60 8-108 40-128 18-10 34-6 44 4l6 40c-10 18-14 40-14 84z" fill="#232427"/><path d="M96 214c14-6 30-4 42 4" stroke="#323438" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M150 228c26-14 58-12 78 6 22 22 34 60 36 96H134c-4-40 0-78 16-102z" fill="#2c2d31"/><path d="M164 236c18-6 38-4 54 8M170 258c16-4 34-2 48 6M174 280c14-2 28 0 40 6" stroke="#3b3d42" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M156 224c4-22 18-38 34-40 10 0 14 8 10 16-6 14-22 22-36 30z" fill="#303236"/>`;
+const FLASH_Y = { pistol: 60, shotgun: 16, sniper: 8 };
+function gunSVG(k) {
+  const body = k === 'shotgun' ? SHOTGUN_SVG : k === 'sniper' ? SNIPER_SVG : PISTOL_SVG;
+  return `<svg viewBox="0 0 300 330"><g class="flash-g" transform="translate(0 ${FLASH_Y[k] - 60})"><path d="M150 6 162 40 196 22 172 52 210 62 170 70 186 100 150 78 114 100 130 70 90 62 128 52 104 22 138 40z" fill="#ffd27a" opacity=".95"/><circle cx="150" cy="60" r="16" fill="#fff6d8"/></g>${body}${HANDS_SVG}</svg>`;
+}
+function renderWeapon() {
+  const w = W();
+  $('gun').innerHTML = gunSVG(w.key);
+  $('gun').classList.toggle('big', w.kick === 'big');
+  $('weaponBtn').textContent = w.label;
+  $('ammoMax').textContent = '/' + w.mag;
+  $('mag').classList.toggle('few', w.mag <= 6);
+  $('mag').innerHTML = Array.from({ length: w.mag }, () => '<i></i>').join('');
+  $('xh').classList.toggle('wide', w.key === 'shotgun');
+  renderAmmo(); applyZoom();
+}
 function renderAmmo() {
-  $('ammoNum').textContent = S.reloading ? '··' : S.ammo;
-  [...mag.children].forEach((el, i) => el.classList.toggle('out', i >= S.ammo));
+  const n = S.ammo[S.weapon] ?? 0;
+  $('ammoNum').textContent = S.reloading ? '··' : n;
+  [...$('mag').children].forEach((el, i) => el.classList.toggle('out', i >= n));
   $('ammo').classList.toggle('reload', S.reloading);
 }
-function renderHp() {
-  const me = S.me / MAX_HP, op = S.opp / MAX_HP;
-  $('meFill').style.width = me * 100 + '%';
-  $('foeFill').style.width = op * 100 + '%';
-  $('hpFill').style.height = me * 100 + '%';
-  $('hpNum').textContent = S.me;
-  $('hpv').classList.toggle('low', S.me <= 150);
-}
-function pips(el, n) { el.innerHTML = Array.from({ length: WINS_NEEDED }, (_, i) => `<i class="${i < n ? 'won' : ''}"></i>`).join(''); }
-function renderScore() {
-  if (S.role === 'solo') { $('mePips').innerHTML = $('foePips').innerHTML = ''; return; }
-  const mine = S.score[S.role], theirs = S.score[S.role === 'host' ? 'guest' : 'host'];
-  pips($('mePips'), mine); pips($('foePips'), theirs);
-}
-function setFoeName(n) { $('foeName').textContent = n; }
-const fmt = s => { s = Math.max(0, Math.ceil(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 function applyZoom() {
-  const z = S.aiming ? AIM_ZOOM : 1;
+  const z = zoomNow();
   $('cam').style.transform = `scale(${S.mirrored ? -z : z}, ${z})`;
+  const scoped = S.aiming && !!W().scope && !S.reloading && !S.swapping;
+  $('scope').classList.toggle('on', scoped);
   $('xh').classList.toggle('aim', S.aiming);
-  $('gun').classList.toggle('aim', S.aiming && !S.reloading);
+  $('xh').style.visibility = scoped ? 'hidden' : '';
+  const g = $('gun');
+  g.classList.toggle('aim', S.aiming && !S.reloading && !S.swapping);
+  g.classList.toggle('down', S.reloading || S.swapping);
+  g.classList.toggle('scoped', scoped);
   $('aimBtn').classList.toggle('held', S.aiming);
 }
-
-/* overlay */
+const sideWins = sd => S.score[sd] || 0;
+const pipsHtml = n => `<div class="pips">${Array.from({ length: WINS_NEEDED }, (_, i) => `<i class="${i < n ? 'won' : ''}"></i>`).join('')}</div>`;
+function renderBars() {
+  const list = Object.values(S.players);
+  const mine = me();
+  const mySide = side(S.myId);
+  const order = [mine, ...list.filter(p => p.id !== S.myId && side(p.id) === mySide), ...list.filter(p => side(p.id) !== mySide)].filter(Boolean);
+  const showPips = S.role !== 'solo';
+  $('bars').classList.toggle('many', order.length > 2);
+  $('bars').innerHTML = order.map(p => {
+    const kind = p.id === S.myId ? 'me' : side(p.id) === mySide ? 'mate' : 'foe';
+    const label = p.id === S.myId ? 'YOU' : esc(p.name);
+    const cls = ['pbar', kind, p.shield ? 'sh' : '', p.alive ? '' : 'dead'].join(' ');
+    const pips = showPips && kind !== 'mate' ? pipsHtml(sideWins(side(p.id))) : '';
+    return `<div class="${cls}"><span class="nm">${label}</span><div class="trk"><div class="fill" style="width:${p.hp / MAX_HP * 100}%"></div></div>${pips}</div>`;
+  }).join('');
+  const hp = mine ? mine.hp : MAX_HP;
+  $('hpFill').style.height = hp / MAX_HP * 100 + '%';
+  $('hpNum').textContent = hp;
+  $('hpv').classList.toggle('low', hp <= LOW_HP);
+}
+function roundLabel() {
+  if (S.role === 'solo') return 'تدريب';
+  const mode = { '1v1': '1 ضد 1', '2v2': '2 ضد 2', ffa: 'كله ضد كله' }[S.mode];
+  return `الجولة ${S.round} · ${mode}`;
+}
+const fmt = s => { s = Math.max(0, Math.ceil(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 const ov = $('ov');
 function overlay(html) { ov.innerHTML = html; ov.classList.toggle('on', !!html); }
+function feed(html) {
+  const d = document.createElement('div'); d.innerHTML = html;
+  $('feed').prepend(d);
+  while ($('feed').children.length > 3) $('feed').lastChild.remove();
+  setTimeout(() => d.remove(), 4600);
+}
+function pop(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function floatText(text, cls) {
+  const n = document.createElement('div');
+  n.className = 'dmg ' + cls; n.textContent = text;
+  $('game').querySelector('.hud').appendChild(n);
+  setTimeout(() => n.remove(), 750);
+}
+function updateShieldBtn(now) {
+  const b = $('shieldBtn');
+  const active = now < S.shieldUntil;
+  b.classList.toggle('active', active);
+  const cd = now < S.shieldReadyAt ? (S.shieldReadyAt - now) / SHIELD_CD : 0;
+  b.style.setProperty('--cd', cd.toFixed(3));
+  b.disabled = cd > 0 && !active;
+  $('shieldFx').classList.toggle('on', active);
+}
 
-/* ---------------- frame loop ---------------- */
+/* ================= frame loop ================= */
 function frame() {
   requestAnimationFrame(frame);
   if (S.phase === 'idle') return;
-  const vid = $('cam');
-  const now = performance.now();
-  if (landmarker && vid.readyState >= 2 && vid.currentTime !== lastVideoTime) {
-    lastVideoTime = vid.currentTime;
-    try { poses = landmarker.detectForVideo(vid, now).landmarks || []; } catch { poses = []; }
-    if (poses.length) S.lastSeen = now;
+  const vid = $('cam'), now = performance.now();
+  if (vid.currentTime !== lastVideoTime) {
+    const r = detect(vid);
+    if (r) { lastVideoTime = vid.currentTime; poses = r; if (poses.length) S.lastSeen = now; }
   }
   const live = S.phase === 'live';
   $('banner').classList.toggle('on', live && now - S.lastSeen > LOST_MS);
-  // crosshair colour shows what the centre is on
   const z = live ? zoneAt(...screenToVideo(innerWidth / 2, innerHeight / 2)) : null;
-  const xh = $('xh');
-  xh.classList.toggle('head', z === 'head');
-  xh.classList.toggle('body', z === 'body' || z === 'limb');
-  // clock
-  if (S.phase === 'live' || S.phase === 'down') {
-    if (S.role === 'solo') {
-      $('clock').textContent = fmt((now - S.roundStartedAt) / 1000);
-    } else {
+  $('xh').classList.toggle('head', z?.zone === 'head');
+  $('xh').classList.toggle('body', z?.zone === 'body' || z?.zone === 'limb');
+  updateShieldBtn(Date.now());
+  const mine = me();
+  if (live && mine && mine.hp <= LOW_HP && now - S.lastBeat > 850) { S.lastBeat = now; sfx.beat(); }
+  if (S.phase === 'live' || S.phase === 'dead') {
+    if (S.role === 'solo') $('clock').textContent = fmt((now - S.roundStartedAt) / 1000);
+    else {
       const left = (S.roundEndsAt - Date.now()) / 1000;
       $('clock').textContent = fmt(left);
-      if (left <= 0 && S.role === 'host' && S.phase !== 'roundEnd') hostEndRound(timeoutWinner());
+      if (left <= 0 && S.role === 'host') hostEndRound(timeoutWinner());
     }
   }
   if (S.firing && live) tryFire();
 }
 requestAnimationFrame(frame);
 
-/* ---------------- shooting ---------------- */
+/* ================= shooting ================= */
 function tryFire() {
-  const now = performance.now();
-  if (S.phase !== 'live' || S.reloading || now - S.lastShot < FIRE_MS) return;
+  const now = performance.now(), w = W();
+  if (S.phase !== 'live' || S.reloading || S.swapping || now - S.lastShot < w.fireMs) return;
   S.lastShot = now;
-  if (S.ammo <= 0) { sfx.empty(); startReload(); return; }
-  S.ammo--; S.shots++;
+  if (!S.ammo[w.key]) { sfx.empty(); startReload(); return; }
+  S.ammo[w.key]--; S.stat.shots++;
   renderAmmo();
-  sfx.shot(); buzz(18);
-  const gun = $('gun'); gun.classList.remove('kick'); void gun.offsetWidth; gun.classList.add('kick');
+  sfx[w.key](); buzz(w.kick === 'big' ? 40 : 18);
+  pop($('gun'), 'kick');
   send({ t: 'shot' });
   const short = Math.min(innerWidth, innerHeight);
-  const spread = (S.aiming ? SPREAD.aim : SPREAD.hip) * short;
-  const ang = Math.random() * Math.PI * 2, rad = Math.sqrt(Math.random()) * spread;
-  const zone = zoneAt(...screenToVideo(innerWidth / 2 + Math.cos(ang) * rad, innerHeight / 2 + Math.sin(ang) * rad));
-  if (zone) landHit(zone);
-  if (S.ammo === 0) setTimeout(startReload, 260);
-}
-function landHit(zone) {
-  const dmg = DMG[zone];
-  S.hits++;
-  const hm = $('hm'); hm.className = 'hm'; void hm.offsetWidth; hm.className = 'hm go' + (zone === 'head' ? ' head' : '');
-  zone === 'head' ? sfx.head() : sfx.hit();
-  const n = document.createElement('div');
-  n.className = 'dmg' + (zone === 'head' ? ' head' : '');
-  n.textContent = dmg;
-  $('game').querySelector('.hud').appendChild(n);
-  setTimeout(() => n.remove(), 750);
-  S.opp = Math.max(0, S.opp - dmg);
-  renderHp();
-  if (S.role === 'solo') {
-    if (S.opp === 0) soloDown();
-  } else {
-    send({ t: 'hit', dmg, zone });
+  const spread = (S.aiming ? w.spread.aim : w.spread.hip) * short;
+  const per = {};             // target id -> { dmg, head }
+  const who = {};             // pose index -> id (one colour check per pose per shot)
+  let mateHit = false, anyHit = false;
+  for (let k = 0; k < w.pellets; k++) {
+    const ang = Math.random() * Math.PI * 2, rad = Math.sqrt(Math.random()) * spread;
+    const hit = zoneAt(...screenToVideo(innerWidth / 2 + Math.cos(ang) * rad, innerHeight / 2 + Math.sin(ang) * rad));
+    if (!hit) continue;
+    if (!(hit.i in who)) who[hit.i] = identify(hit.i);
+    const id = who[hit.i];
+    if (!id) continue;
+    if (id !== 'target' && side(id) === side(S.myId)) { mateHit = true; continue; }
+    const fall = w.falloff ? clamp((hit.near - FAR_SW) / (NEAR_SW - FAR_SW), MIN_FALLOFF, 1) : 1;
+    const d = Math.round(w.dmg[hit.zone] * fall);
+    per[id] = per[id] || { dmg: 0, head: false };
+    per[id].dmg += d; per[id].head ||= hit.zone === 'head';
+    anyHit = true;
   }
+  if (anyHit) S.stat.hits++;
+  let shownDmg = 0, head = false, blocked = false;
+  for (const [id, r] of Object.entries(per)) {
+    const p = S.players[id];
+    if (!p) continue;
+    if (p.shield) { blocked = true; continue; }
+    const dmg = Math.min(MAX_HIT, r.dmg);
+    shownDmg += dmg; head ||= r.head;
+    const before = p.hp;
+    const after = Math.max(0, before - dmg);
+    if (before > ENEMY_LOW && after <= ENEMY_LOW && after > 0) { sfx.lethal(); setTimeout(() => say('Enemy low', .8), 250); }
+    if (S.role === 'solo') onHp('target', after, S.myId, r.head);
+    else { p.hp = after; send({ t: 'hit', to: id, dmg, head: r.head, h: S.heading }); }
+  }
+  if (head) { S.stat.headshots++; say('Headshot'); }
+  if (shownDmg) {
+    $('hm').classList.toggle('head', head); $('hm').classList.remove('blocked'); pop($('hm'), 'go');
+    head ? sfx.head() : sfx.hit();
+    floatText(shownDmg, head ? 'head' : '');
+    renderBars();
+  } else if (blocked) {
+    $('hm').classList.add('blocked'); pop($('hm'), 'go'); sfx.blocked(); floatText('🛡', 'blocked');
+  } else if (mateHit) {
+    floatText('ده زميلك', 'mate');
+  }
+  if (!S.ammo[w.key]) setTimeout(startReload, 260);
 }
 function startReload() {
-  if (S.reloading || S.ammo === MAG || S.phase === 'idle') return;
+  const w = W();
+  if (S.reloading || S.swapping || S.ammo[w.key] === w.mag || S.phase === 'idle') return;
   S.reloading = true; renderAmmo(); applyZoom();
-  $('gun').classList.add('reloading');
-  sfx.reload();
+  sfx.reload(w.reloadMs);
+  const k = w.key;
   setTimeout(() => {
-    S.reloading = false; S.ammo = MAG;
-    $('gun').classList.remove('reloading');
+    if (!S.reloading) return;            // a weapon swap cancelled it
+    S.reloading = false;
+    S.ammo[k] = WEAPONS[k].mag;
     renderAmmo(); applyZoom();
-  }, RELOAD_MS);
+  }, w.reloadMs);
 }
-function takeHit(dmg) {
+function switchWeapon() {
+  if (S.swapping || !['live', 'countdown'].includes(S.phase)) return;
+  S.swapping = true; S.reloading = false; S.firing = false;
+  sfx.swap(); applyZoom();
+  setTimeout(() => {
+    S.weapon = WEAPON_ORDER[(WEAPON_ORDER.indexOf(S.weapon) + 1) % WEAPON_ORDER.length];
+    S.swapping = false;
+    renderWeapon();
+  }, SWAP_MS);
+}
+function useShield() {
+  const now = Date.now();
+  if (S.phase !== 'live' || now < S.shieldReadyAt) return;
+  S.shieldUntil = now + SHIELD_MS; S.shieldReadyAt = now + SHIELD_CD;
+  me().shield = true;
+  sfx.shieldOn(); buzz(30);
+  send({ t: 'shield', on: true });
+  renderBars();
+  setTimeout(() => { if (me()) { me().shield = false; send({ t: 'shield', on: false }); renderBars(); } }, SHIELD_MS);
+}
+function takeHit(m) {
   if (S.phase !== 'live') return;
-  S.me = Math.max(0, S.me - dmg);
-  renderHp();
+  if (Date.now() < S.shieldUntil) { send({ t: 'blocked', to: m.from }); sfx.blocked(); return; }
+  const p = me();
+  const dmg = clamp(+m.dmg || 0, 0, MAX_HIT);
+  const hp = Math.max(0, p.hp - dmg);
   sfx.hurt(); buzz(dmg >= 100 ? [80, 40, 80] : 60);
-  const v = $('vig'); v.classList.remove('go'); void v.offsetWidth; v.classList.add('go');
-  const hx = $(Math.random() < 0.5 ? 'hexL' : 'hexR'); hx.classList.remove('go'); void hx.offsetWidth; hx.classList.add('go');
-  send({ t: 'hp', hp: S.me });
-  if (S.me === 0) {
-    S.phase = 'down';
-    S.firing = false;
-    if (S.role === 'host') hostEndRound('guest');
-    else send({ t: 'dead' });
+  pop($('vig'), 'go');
+  if (typeof m.h === 'number' && S.heading != null) {
+    const rel = ((m.h + 180 - S.heading) % 360 + 540) % 360 - 180;
+    $('dir').style.transform = `rotate(${rel}deg)`;
+    pop($('dir'), 'go');
+  } else pop($(Math.random() < 0.5 ? 'hexL' : 'hexR'), 'go');
+  send({ t: 'hp', hp, by: m.from, head: !!m.head });
+  onHp(S.myId, hp, m.from, m.head);
+}
+function onHp(id, hp, by, head) {
+  const p = S.players[id];
+  if (!p) return;
+  const wasAlive = p.alive;
+  p.hp = clamp(+hp || 0, 0, MAX_HP);
+  if (p.hp === 0 && wasAlive) {
+    p.alive = false;
+    const killer = S.players[by];
+    const kName = by === S.myId ? 'انت' : killer ? killer.name : '؟';
+    feed(`${esc(kName)} <b>${head ? '🎯' : '🔫'}</b> ${esc(id === S.myId ? 'انت' : p.name)}`);
+    if (by === S.myId && id !== S.myId) { S.stat.kills++; if (S.role !== 'solo') setTimeout(() => say('Eliminated', .75), 350); }
+    if (id === S.myId) {
+      S.stat.deaths++;
+      S.phase = 'dead'; S.firing = false; S.aiming = false; applyZoom();
+      $('deadMsg').hidden = false;
+    }
+    if (S.role === 'solo') { renderBars(); soloDown(); return; }
   }
+  renderBars();
+  if (S.role === 'host') checkRoundEnd();
 }
 
-/* ---------------- controls ---------------- */
+/* ================= controls ================= */
 const fireBtn = $('fireBtn'), aimBtn = $('aimBtn');
 fireBtn.addEventListener('pointerdown', e => { e.preventDefault(); audio(); S.firing = true; fireBtn.classList.add('held'); tryFire(); });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) fireBtn.addEventListener(ev, () => { S.firing = false; fireBtn.classList.remove('held'); });
 aimBtn.addEventListener('pointerdown', e => { e.preventDefault(); S.aiming = !S.aiming; applyZoom(); });
 $('reloadBtn').addEventListener('click', startReload);
+$('weaponBtn').addEventListener('pointerdown', e => { e.preventDefault(); switchWeapon(); });
+$('shieldBtn').addEventListener('pointerdown', e => { e.preventDefault(); useShield(); });
 $('game').addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => {
   if (!$('game').classList.contains('on') || e.repeat) return;
   if (e.code === 'Space') { e.preventDefault(); audio(); S.firing = true; tryFire(); }
   if (e.code === 'KeyR') startReload();
-  if (e.code === 'KeyE' || e.code === 'ShiftLeft') { S.aiming = !S.aiming; applyZoom(); }
+  if (e.code === 'KeyE') { S.aiming = !S.aiming; applyZoom(); }
+  if (e.code === 'KeyQ') switchWeapon();
+  if (e.code === 'KeyF') useShield();
 });
 addEventListener('keyup', e => { if (e.code === 'Space') S.firing = false; });
 
-/* ---------------- networking (PeerJS) ---------------- */
+/* ================= networking =================
+   Star topology: every guest talks to the host and the host relays.
+   A message with `to` goes to one player; one without goes to everyone. */
 const PEER_OPTS = { debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }] } };
-function send(m) { if (S.conn && S.conn.open) { try { S.conn.send(m); } catch {} } }
 const newCode = () => Array.from({ length: 5 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
+const hostId = () => ID_PREFIX + S.code;
+function rawSend(conn, m) { if (conn && conn.open) { try { conn.send(m); } catch {} } }
+function send(m) {
+  m.from = S.myId;
+  if (S.role === 'host') {
+    if (m.to) { if (m.to !== S.myId) rawSend(S.conns.get(m.to), m); }
+    else for (const c of S.conns.values()) rawSend(c, m);
+  } else if (S.role === 'guest') rawSend(S.hostConn, m);
+}
+function hostReceive(m, fromId) {
+  m.from = fromId;
+  if (m.to && m.to !== S.myId) { rawSend(S.conns.get(m.to), m); return; }
+  if (!m.to) for (const [id, c] of S.conns) if (id !== fromId) rawSend(c, m);
+  handle(m);
+}
+const lobbyList = () => Object.values(S.players).map(({ id, pid, name, team, color, ready }) => ({ id, pid, name, team, color, ready }));
+function broadcastLobby() { if (S.role === 'host') send({ t: 'lobby', mode: S.mode, players: lobbyList() }); }
+const newPlayer = (id, extra) => ({ id, pid: PID, name: S.name, team: 0, color: S.myColor, ready: false, hp: MAX_HP, alive: true, shield: false, ...extra });
 
 function hostRoom(tries = 0) {
-  if (!window.Peer) { homeErr('مكتبة الاتصال ماحمّلتش. اتأكد من النت واعمل ريفرش.'); return; }
+  if (!window.Peer) { leave(); homeErr('مكتبة الاتصال ماحمّلتش. اتأكد من النت واعمل ريفرش.'); return; }
   S.code = newCode();
-  const peer = new window.Peer(ID_PREFIX + S.code, PEER_OPTS);
+  const peer = new window.Peer(hostId(), PEER_OPTS);
   S.peer = peer;
-  peer.on('open', () => {
+  peer.on('open', id => {
+    S.myId = id;
+    S.players = { [id]: newPlayer(id) };
     $('roomCode').textContent = S.code; $('roomCode').classList.remove('wait');
     const link = location.origin + location.pathname + '?room=' + S.code;
     $('shareRow').hidden = false;
@@ -769,29 +1102,42 @@ function hostRoom(tries = 0) {
       catch { $('copyBtn').textContent = link; }
       setTimeout(() => { $('copyBtn').textContent = 'انسخ اللينك'; }, 2200);
     };
-    lobbyHint('ابعت الكود لصاحبك واستنى يدخل.');
+    lobbyHint('ابعت الكود لصحابك واستناهم يدخلوا.');
+    lobbyChanged();
   });
   peer.on('connection', c => {
-    if (S.conn && S.conn.open) { c.on('open', () => { c.send({ t: 'full' }); setTimeout(() => c.close(), 300); }); return; }
-    wire(c);
+    const refuse = t => c.on('open', () => { c.send({ t }); setTimeout(() => c.close(), 400); });
+    if (S.phase !== 'idle') return refuse('busy');
+    if (Object.keys(S.players).length + [...S.conns.keys()].filter(k => !S.players[k]).length >= MAX_PLAYERS) return refuse('full');
+    S.conns.set(c.peer, c);
+    c.on('data', m => { if (m && typeof m === 'object') hostReceive(m, c.peer); });
+    c.on('close', () => guestLeft(c.peer));
+    c.on('error', e => console.warn('conn error', e));
   });
   peer.on('error', e => {
     if (e.type === 'unavailable-id' && tries < 4) { peer.destroy(); hostRoom(tries + 1); return; }
+    if (e.type === 'peer-unavailable') return;
     netError(e);
   });
   peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
 }
 function joinRoom(code) {
-  if (!window.Peer) { homeErr('مكتبة الاتصال ماحمّلتش. اتأكد من النت واعمل ريفرش.'); return; }
+  if (!window.Peer) { leave(); homeErr('مكتبة الاتصال ماحمّلتش. اتأكد من النت واعمل ريفرش.'); return; }
   S.code = code;
   $('roomCode').textContent = code; $('roomCode').classList.remove('wait');
   lobbyHint('بيتصل بالغرفة…');
   const peer = new window.Peer(PEER_OPTS);
   S.peer = peer;
-  peer.on('open', () => {
-    const c = peer.connect(ID_PREFIX + code, { reliable: true });
-    wire(c);
-    setTimeout(() => { if (!c.open && S.role === 'guest' && S.peer === peer) lobbyHint('الاتصال بياخد وقت… لو طوّل جربوا تكونوا على نفس الواي فاي.'); }, 8000);
+  peer.on('open', id => {
+    S.myId = id;
+    S.players = { [id]: newPlayer(id) };
+    const c = peer.connect(hostId(), { reliable: true });
+    S.hostConn = c;
+    c.on('open', () => { lobbyHint('مستني صاحب الغرفة يبدأ الماتش.'); lobbyChanged(); });
+    c.on('data', m => { if (m && typeof m === 'object') handle(m); });
+    c.on('close', () => { if (S.role === 'guest') { leave(); homeErr('صاحب الغرفة خرج أو الاتصال اتقطع.'); } });
+    c.on('error', e => console.warn('conn error', e));
+    setTimeout(() => { if (!c.open && S.peer === peer) lobbyHint('الاتصال بياخد وقت… لو طوّل جربوا تكونوا على نفس الواي فاي.'); }, 8000);
   });
   peer.on('error', netError);
 }
@@ -802,74 +1148,189 @@ function netError(e) {
     : t === 'network' || t === 'server-error' || t === 'socket-error' ? 'في مشكلة في النت أو سيرفر الاتصال. جرب تاني.'
     : t === 'browser-incompatible' ? 'المتصفح ده مش بيدعم اللعب أونلاين. استخدم كروم أو سفاري.'
     : 'حصلت مشكلة في الاتصال. جرب تاني.';
-  if (S.role === 'guest' && !(S.conn && S.conn.open)) { leave(); homeErr(msg); return; }
+  if (S.role === 'guest' && !(S.hostConn && S.hostConn.open)) { leave(); homeErr(msg); return; }
   if ($('lobby').classList.contains('on')) lobbyHint(msg);
 }
-function wire(c) {
-  S.conn = c;
-  c.on('open', () => {
-    send({ t: 'hello', name: S.name });
-    send({ t: 'ready', v: S.meReady });
-    lobbyHint(S.role === 'host' ? '' : 'مستني صاحب الغرفة يبدأ الماتش.');
-    renderLobby();
-  });
-  c.on('data', onMsg);
-  c.on('close', oppLeft);
-  c.on('error', e => console.warn('conn error', e));
+function guestLeft(id) {
+  S.conns.delete(id);
+  const p = S.players[id];
+  if (!p) return;
+  delete S.players[id];
+  S.rematch.delete(id);
+  send({ t: 'left', id });
+  afterLeft(p);
 }
-function oppLeft() {
-  const was = S.phase;
-  S.conn = null; S.oppReady = false; S.oppName = 'ENEMY';
-  if (S.role === 'guest') {
-    stopMatch(); leave(); homeErr('صاحب الغرفة خرج أو الاتصال اتقطع.');
+function afterLeft(p) {
+  if (S.phase === 'idle') { lobbyHint(`${p.name} خرج من الغرفة.`); lobbyChanged(); return; }
+  feed(`${esc(p.name)} خرج`);
+  renderBars();
+  if (Object.keys(S.players).length < 2) {
+    stopMatch(); show('lobby');
+    lobbyHint('مفيش لاعبين كفاية. الغرفة لسه مفتوحة على نفس الكود.');
+    lobbyChanged();
     return;
   }
-  if (was !== 'idle') {
-    stopMatch(); show('lobby');
-  }
-  lobbyHint('الخصم خرج. الغرفة لسه مفتوحة على نفس الكود.');
-  renderLobby();
+  if (S.role === 'host') { if (S.phase === 'over') checkRematch(); else checkRoundEnd(); }
 }
-function onMsg(m) {
-  if (!m || typeof m !== 'object') return;
-  switch (m.t) {
-    case 'hello': S.oppName = String(m.name || 'ENEMY').slice(0, 14); setFoeName(S.oppName); renderLobby(); break;
-    case 'ready': S.oppReady = !!m.v; renderLobby(); break;
-    case 'full': leave(); homeErr('الغرفة دي فيها لاعبين خلاص.'); break;
-    case 'start': if (S.role === 'guest') beginMatch(); break;
-    case 'round': if (S.role === 'guest') startRound(m.n, m.score); break;
-    case 'shot': if (S.phase === 'live') sfx.far(); break;
-    case 'hit': takeHit(Math.min(100, Math.max(0, +m.dmg || 0))); break;
-    case 'hp': S.opp = Math.max(0, Math.min(MAX_HP, +m.hp)); renderHp(); break;
-    case 'dead': if (S.role === 'host') hostEndRound('host'); break;
-    case 'roundEnd': if (S.role === 'guest') showRoundEnd(m.w, m.score, m.final); break;
-    case 'rematch': S.rematch.opp = true; checkRematch(); renderRematch(); break;
-  }
+function sendMe() {
+  const p = me(); if (!p) return;
+  send({ t: 'me', to: hostId(), pid: PID, name: S.name, team: p.team, color: p.color, ready: p.ready });
 }
 
-/* ---------------- lobby ---------------- */
+function handle(m) {
+  switch (m.t) {
+    case 'me': {           // host only
+      if (S.role !== 'host' || S.phase !== 'idle') return;
+      const old = S.players[m.from];
+      const team = old ? clamp(+m.team || 0, 0, 1) : autoTeam();
+      S.players[m.from] = { ...(old || { hp: MAX_HP, alive: true, shield: false }), id: m.from, pid: String(m.pid || '').slice(0, 12), name: String(m.name || 'لاعب').slice(0, 14), team, color: validColor(m.color), ready: !!m.ready };
+      if (!old) lobbyHint(`${S.players[m.from].name} دخل الغرفة 👋`);
+      lobbyChanged();
+      break;
+    }
+    case 'lobby': {        // guests
+      if (S.phase !== 'idle') return;
+      S.mode = ['1v1', '2v2', 'ffa'].includes(m.mode) ? m.mode : '1v1';
+      const mine = me();
+      const next = {};
+      for (const q of m.players || []) next[q.id] = { ...q, color: validColor(q.color), hp: MAX_HP, alive: true, shield: false };
+      if (mine && next[S.myId]) {
+        // first lobby after joining carries the team the host picked for us
+        const team = mine.teamSet ? mine.team : next[S.myId].team;
+        next[S.myId] = { ...next[S.myId], team, teamSet: true, color: mine.color, ready: mine.ready, name: mine.name };
+      } else if (mine) next[S.myId] = mine;
+      S.players = next;
+      lobbyChanged(true);
+      break;
+    }
+    case 'left': { const p = S.players[m.id]; if (p) { delete S.players[m.id]; S.rematch.delete(m.id); afterLeft(p); } break; }
+    case 'full': leave(); homeErr('الغرفة دي فيها 4 لاعبين خلاص.'); break;
+    case 'busy': leave(); homeErr('الماتش في الغرفة دي شغال دلوقتي. استنى لما يخلص وادخل تاني.'); break;
+    case 'start': if (S.role === 'guest') beginMatch(m.mode, m.players); break;
+    case 'round': if (S.role === 'guest') startRound(m.n, m.score); break;
+    case 'shot': if (S.phase === 'live' || S.phase === 'dead') sfx.far(); break;
+    case 'hit': if (m.to === S.myId) takeHit(m); break;
+    case 'blocked': if (m.to === S.myId) { $('hm').classList.add('blocked'); pop($('hm'), 'go'); sfx.blocked(); floatText('🛡', 'blocked'); } break;
+    case 'hp': onHp(m.from, m.hp, m.by, m.head); break;
+    case 'shield': { const p = S.players[m.from]; if (p) { p.shield = !!m.on; renderBars(); } break; }
+    case 'roundEnd': if (S.role === 'guest') showRoundEnd(m.w, m.score, m.final); break;
+    case 'rematch': S.rematch.add(m.from); renderRematch(); checkRematch(); break;
+    case 'tolobby': if (S.role === 'guest') backToLobby(); break;
+  }
+}
+const validColor = c => Array.isArray(c) && c.length === 3 && c.every(v => Number.isFinite(+v)) ? c.map(Number) : null;
+function autoTeam() {
+  const n = [0, 0];
+  for (const p of Object.values(S.players)) n[p.team ? 1 : 0]++;
+  return n[0] <= n[1] ? 0 : 1;
+}
+
+/* ================= lobby ================= */
+const homeErr = t => { $('homeErr').textContent = t; };
+const lobbyHint = t => { $('lobbyHint').textContent = t; };
+function startCheck() {
+  const ps = Object.values(S.players), n = ps.length;
+  if (S.mode === '1v1' && n !== 2) return [false, '1 ضد 1 محتاج لاعبين اتنين بالظبط.'];
+  if (S.mode === '2v2' && n !== 4) return [false, '2 ضد 2 محتاج 4 لاعبين.'];
+  if (S.mode === '2v2' && ps.filter(p => p.team === 0).length !== 2) return [false, 'كل فريق لازم يبقى فيه لاعبين اتنين.'];
+  if (S.mode === 'ffa' && n < 2) return [false, 'كله ضد كله محتاج لاعبين اتنين على الأقل.'];
+  if (!ps.every(p => p.ready)) return [false, 'مستنيين الكل يبقى جاهز.'];
+  return [true, ''];
+}
+let lastSentMe = '';
+function lobbyChanged(fromHost) {
+  if (S.phase !== 'idle') return;          // lobby state is frozen while a match runs
+  const p = me();
+  if (p) {
+    p.color = S.myColor;
+    p.ready = S.camOk && S.modelOk && (!needsColor() || !!S.myColor);
+    if (S.role === 'guest' && S.hostConn && S.hostConn.open) {
+      const sig = JSON.stringify([p.ready, p.team, p.color, S.name]);
+      if (sig !== lastSentMe || !fromHost) { lastSentMe = sig; sendMe(); }
+    }
+  }
+  if (S.role === 'host' && !fromHost) broadcastLobby();
+  renderLobby();
+}
 function renderLobby() {
-  S.meReady = S.camOk && S.modelOk;
-  send({ t: 'ready', v: S.meReady });
-  const connected = !!(S.conn && S.conn.open);
-  const row = (name, tag, ready, sub) => `<li><span class="dot ${ready ? 'on' : ''}"></span><span class="pname">${esc(name)} <span class="tag">${tag}</span></span><span class="pstate ${ready ? 'ok' : ''}">${sub}</span></li>`;
-  const meSub = S.meReady ? 'جاهز' : !S.camOk ? 'مستني الكاميرا' : S.modelErr ? 'الكاشف ماحمّلش' : 'بيحمّل';
-  const opSub = !connected ? 'لسه مادخلش' : S.oppReady ? 'جاهز' : 'بيجهّز';
-  $('players').innerHTML = row(S.name, S.role === 'host' ? '· صاحب الغرفة' : '', S.meReady, meSub)
-    + row(connected ? S.oppName : 'الخصم', '', connected && S.oppReady, opSub);
+  if (S.role === 'solo') return;
+  [...$('modes').children].forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.mode === S.mode)); b.disabled = S.role !== 'host'; });
+  const meSub = p => p.ready ? 'جاهز' : !S.camOk ? 'مستني الكاميرا' : S.modelErr ? 'الكاشف ماحمّلش' : !S.modelOk ? 'بيحمّل' : needsColor() && !p.color ? 'مستني لون التيشيرت' : 'بيجهّز';
+  const rows = Object.values(S.players).map(p => {
+    const mine = p.id === S.myId;
+    const team = S.mode === '2v2' ? `<span class="team t${p.team}">فريق ${p.team + 1}</span>` : '';
+    const swatch = needsColor() ? `<span class="swatch" style="background:${p.color ? lab2css(p.color) : 'transparent'}"></span>` : '';
+    const flip = mine && S.mode === '2v2' ? `<button class="team-btn" type="button" data-act="team">بدّل الفريق</button>` : '';
+    const sub = mine ? meSub(p) : p.ready ? 'جاهز' : 'بيجهّز';
+    const tag = p.id === hostId() ? ' <span class="tag">· صاحب الغرفة</span>' : '';
+    return `<li><span class="dot ${p.ready ? 'on' : ''}"></span><span class="pname">${esc(p.name)}${mine ? ' <span class="tag">(انت)</span>' : ''}${tag}</span><span class="pside">${team}${swatch}${flip}<span class="pstate ${p.ready ? 'ok' : ''}">${sub}</span></span></li>`;
+  });
+  const slots = S.mode === '1v1' ? 2 : MAX_PLAYERS;
+  for (let i = rows.length; i < slots; i++) rows.push(`<li><span class="dot"></span><span class="pname" style="color:var(--dim);font-weight:400">مكان فاضي</span><span></span></li>`);
+  $('players').innerHTML = rows.join('');
+  $('colorRow').hidden = !needsColor();
+  $('mySwatch').style.background = S.myColor ? lab2css(S.myColor) : 'transparent';
+  if (!$('colorBtn').disabled) $('colorTxt').textContent = S.myColor ? 'لون تيشيرتك متسجّل. لو غيّرت التيشيرت سجّله تاني.' : 'في الوضع ده لازم تسجّل لون تيشيرتك، والأحسن كل لاعب يلبس لون مختلف.';
   const sb = $('startBtn');
   sb.hidden = S.role !== 'host';
-  sb.disabled = !(connected && S.meReady && S.oppReady);
+  if (S.role === 'host') {
+    const [ok, why] = startCheck();
+    sb.disabled = !ok;
+    if (Object.keys(S.players).length > 1) lobbyHint(ok ? 'كله جاهز. دوس ابدأ الماتش 🔥' : why);
+  }
 }
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+$('modes').addEventListener('click', e => {
+  const b = e.target.closest('button[data-mode]');
+  if (!b || S.role !== 'host') return;
+  S.mode = b.dataset.mode;
+  lobbyChanged();
+});
+$('players').addEventListener('click', e => {
+  if (!e.target.closest('[data-act=team]')) return;
+  const p = me(); p.team = p.team ? 0 : 1; p.teamSet = true;
+  lobbyChanged();
+});
+
+/* shirt colour registration with the front camera */
+$('colorBtn').addEventListener('click', async () => {
+  if (!S.modelOk) { $('colorTxt').textContent = 'استنى كاشف الجسم يحمّل الأول.'; return; }
+  const btn = $('colorBtn'); btn.disabled = true;
+  const prevFacing = S.facing;
+  S.facing = 'user';
+  if (!(await startCam())) { btn.disabled = false; S.facing = prevFacing; return; }
+  const tell = t => { $('pvSay').hidden = false; $('pvSay').textContent = t; };
+  $('pvBox').hidden = false;
+  for (let c = 3; c > 0; c--) { tell(`بعّد الموبايل وخلّي صدرك جوه المربع… ${c}`); await new Promise(r => setTimeout(r, 800)); }
+  tell('ثابت…');
+  const pv = $('pv'), samples = [];
+  const until = performance.now() + 4000;
+  while (performance.now() < until && samples.length < 5) {
+    await new Promise(r => requestAnimationFrame(r));
+    const r = detect(pv);
+    if (r && r.length) { const col = sampleTorso(pv, r[0]); if (col) samples.push(col); }
+  }
+  $('pvBox').hidden = true; $('pvSay').hidden = true;
+  let ok = false;
+  if (samples.length >= 2) {
+    const med = k => samples.map(s => s[k]).sort((a, b) => a - b)[samples.length >> 1];
+    S.myColor = [med(0), med(1), med(2)];
+    store.set('hs-color', S.myColor);
+    ok = true;
+  }
+  S.facing = prevFacing === 'user' ? 'environment' : prevFacing;
+  await startCam();
+  btn.disabled = false;
+  lobbyChanged();
+  $('colorTxt').textContent = ok ? 'تمام ✓ اتسجّل.' : 'ماقدرتش أشوف التيشيرت. بعّد الموبايل شوية لحد ما كتافك تبان وجرب تاني.';
+});
 
 function enterLobby(role) {
   S.name = ($('nameIn').value.trim() || 'لاعب').slice(0, 14);
-  try { localStorage.setItem('hs-name', S.name); } catch {}
-  S.role = role;
-  S.oppReady = false; S.conn = null;
+  store.set('hs-name', S.name);
+  S.role = role; S.mode = '1v1'; S.players = {}; S.conns = new Map(); S.hostConn = null; S.myId = null; lastSentMe = '';
+  S.myColor = store.get('hs-color', null);
   homeErr('');
-  audio(); goImmersive();
+  audio(); goImmersive(); startCompass();
   $('roomCode').textContent = 'بيجهّز…'; $('roomCode').classList.add('wait');
   $('shareRow').hidden = true; lobbyHint('');
   show('lobby');
@@ -884,55 +1345,68 @@ $('joinForm').addEventListener('submit', e => {
   enterLobby('guest'); joinRoom(code);
 });
 $('codeIn').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); homeErr(''); });
-$('startBtn').addEventListener('click', () => { if (S.role !== 'host') return; send({ t: 'start' }); beginMatch(); });
+$('startBtn').addEventListener('click', () => {
+  if (S.role !== 'host' || !startCheck()[0]) return;
+  send({ t: 'start', mode: S.mode, players: lobbyList() });
+  beginMatch(S.mode, lobbyList());
+});
 $('leaveBtn').addEventListener('click', () => leave());
 
 function leave() {
   stopMatch();
-  try { S.conn && S.conn.close(); } catch {}
+  const role = S.role;
+  S.role = null;          // first, so the close events below don't re-enter
+  try { S.hostConn && S.hostConn.close(); } catch {}
+  for (const c of S.conns.values()) { try { c.close(); } catch {} }
   try { S.peer && S.peer.destroy(); } catch {}
-  S.peer = null; S.conn = null; S.role = null;
+  S.peer = null; S.hostConn = null; S.conns = new Map(); S.players = {}; S.myId = null;
   if (S.stream) { S.stream.getTracks().forEach(t => t.stop()); S.stream = null; }
   S.camOk = false;
   $('flipBtn').hidden = true; $('pvMsg').hidden = false; $('pvMsg').textContent = 'هنطلب إذن الكاميرا…';
   show('home');
-  try { document.fullscreenElement && document.exitFullscreen(); } catch {}
+  if (role) try { document.fullscreenElement && document.exitFullscreen(); } catch {}
 }
 
-/* ---------------- match flow ---------------- */
+/* ================= match flow ================= */
 function resetRoundState() {
-  S.me = MAX_HP; S.opp = MAX_HP; S.ammo = MAG; S.reloading = false; S.firing = false;
-  $('gun').classList.remove('reloading');
-  renderHp(); renderAmmo(); applyZoom();
+  for (const p of Object.values(S.players)) { p.hp = MAX_HP; p.alive = true; p.shield = false; }
+  for (const k of WEAPON_ORDER) S.ammo[k] = WEAPONS[k].mag;
+  S.reloading = false; S.swapping = false; S.firing = false; S.shieldUntil = 0; S.shieldReadyAt = 0;
+  $('deadMsg').hidden = true;
+  renderWeapon(); renderBars();
 }
-function beginMatch() {
-  S.score = { host: 0, guest: 0 };
-  S.rematch = { me: false, opp: false };
-  S.shots = 0; S.hits = 0;
-  setFoeName(S.role === 'solo' ? 'TARGET' : S.oppName);
+function beginMatch(mode, list) {
+  S.mode = mode;
+  if (S.role !== 'solo') {
+    const next = {};
+    for (const q of list) next[q.id] = { ...q, color: validColor(q.color), hp: MAX_HP, alive: true, shield: false };
+    S.players = next;
+    const friends = new Set(store.get('hs-friends', []));
+    for (const q of list) if (q.pid && q.pid !== PID) friends.add(q.pid);
+    store.set('hs-friends', [...friends].slice(-200));
+  }
+  S.score = {};
+  S.rematch = new Set();
+  S.stat = { shots: 0, hits: 0, headshots: 0, kills: 0, deaths: 0 };
+  S.weapon = 'pistol';
   show('game');
   keepAwake();
-  renderScore();
   if (S.role === 'host') hostStartRound(1);
-  else if (S.role === 'solo') startRound(1, S.score);
+  else if (S.role === 'solo') startRound(1, {});
   else { S.phase = 'wait'; overlay('<div><div class="sub">بيبدأ…</div></div>'); }
 }
-function hostStartRound(n) {
-  send({ t: 'round', n, score: S.score });
-  startRound(n, S.score);
-}
+function hostStartRound(n) { send({ t: 'round', n, score: S.score }); startRound(n, S.score); }
 function startRound(n, score) {
   S.round = n; S.score = { ...score };
-  resetRoundState(); renderScore();
-  $('roundLbl').textContent = S.role === 'solo' ? 'تدريب' : 'الجولة ' + n;
+  resetRoundState();
+  $('roundLbl').textContent = roundLabel();
   S.phase = 'countdown';
   $('clock').textContent = fmt(S.role === 'solo' ? 0 : ROUND_SEC);
   let c = 3;
   const step = () => {
     if (S.phase !== 'countdown') return;
     if (c > 0) { overlay(`<div><div class="big count">${c}</div><div class="sub">${S.role === 'solo' ? 'وجّه الكاميرا على أي حد' : 'الجولة ' + n}</div></div>`); sfx.beep(false); c--; setTimeout(step, 900); return; }
-    overlay('');
-    sfx.beep(true);
+    overlay(''); sfx.beep(true); say('Fight', .8);
     S.phase = 'live';
     S.roundStartedAt = performance.now();
     S.roundEndsAt = Date.now() + ROUND_SEC * 1000;
@@ -941,50 +1415,92 @@ function startRound(n, score) {
   step();
 }
 function timeoutWinner() {
-  if (S.me > S.opp) return 'host';
-  if (S.opp > S.me) return 'guest';
-  return 'draw';
+  const t = {};
+  for (const p of Object.values(S.players)) if (p.alive) t[side(p.id)] = (t[side(p.id)] || 0) + p.hp;
+  const r = Object.entries(t).sort((a, b) => b[1] - a[1]);
+  if (!r.length || (r.length > 1 && r[0][1] === r[1][1])) return 'draw';
+  return r[0][0];
+}
+function checkRoundEnd() {
+  if (S.phase !== 'live' && S.phase !== 'dead') return;
+  const alive = new Set(Object.values(S.players).filter(p => p.alive).map(p => side(p.id)));
+  if (alive.size <= 1) hostEndRound(alive.size ? [...alive][0] : 'draw');
 }
 function hostEndRound(w) {
-  if (S.phase === 'roundEnd' || S.phase === 'over') return;
-  if (w === 'host' || w === 'guest') S.score[w]++;
-  const decided = S.score.host >= WINS_NEEDED || S.score.guest >= WINS_NEEDED || S.round >= MAX_ROUNDS;
+  if (S.phase !== 'live' && S.phase !== 'dead') return;
+  if (w !== 'draw') S.score[w] = (S.score[w] || 0) + 1;
+  const decided = Object.values(S.score).some(v => v >= WINS_NEEDED) || S.round >= MAX_ROUNDS;
   send({ t: 'roundEnd', w, score: S.score, final: decided });
   showRoundEnd(w, S.score, decided);
-  if (!decided) setTimeout(() => { if (S.phase === 'roundEnd' && S.conn) hostStartRound(S.round + 1); }, BETWEEN_MS);
+  if (!decided) setTimeout(() => { if (S.phase === 'roundEnd' && S.role === 'host') hostStartRound(S.round + 1); }, BETWEEN_MS);
+}
+function sideName(sd) {
+  if (sd.startsWith('T')) return 'فريق ' + (+sd.slice(1) + 1);
+  return sd === S.myId ? 'انت' : (S.players[sd]?.name || '؟');
+}
+function scoreHtml() {
+  const mySide = side(S.myId);
+  const sides = [...new Set(Object.values(S.players).map(p => side(p.id)))];
+  if (sides.length > 2) {
+    return `<div class="score list">${sides.sort((a, b) => sideWins(b) - sideWins(a)).map(sd => `<div>${esc(sideName(sd))}: ${sideWins(sd)}</div>`).join('')}</div>`;
+  }
+  const other = sides.find(sd => sd !== mySide);
+  return `<div class="score">${sideWins(mySide)} – ${other ? sideWins(other) : 0}</div>`;
 }
 function showRoundEnd(w, score, final) {
   S.score = { ...score };
   S.firing = false; S.aiming = false; applyZoom();
-  renderScore();
-  const other = S.role === 'host' ? 'guest' : 'host';
-  const mine = S.score[S.role], theirs = S.score[other];
+  $('deadMsg').hidden = true;
+  renderBars();
+  const mySide = side(S.myId);
   if (final) {
     S.phase = 'over';
-    const res = mine > theirs ? ['فزت', 'win'] : mine < theirs ? ['خسرت', 'lose'] : ['تعادل', ''];
-    const acc = S.shots ? Math.round(S.hits / S.shots * 100) : 0;
+    const ranked = Object.entries(S.score).sort((a, b) => b[1] - a[1]);
+    const top = ranked[0];
+    const tie = !top || (ranked[1] && ranked[1][1] === top[1]);
+    const won = !tie && top[0] === mySide;
+    const res = tie ? ['تعادل', ''] : won ? ['فزت', 'win'] : ['خسرت', 'lose'];
+    const sub = !tie && !won && S.mode === 'ffa' ? `<div class="sub">${esc(sideName(top[0]))} كسب الماتش</div>` : '';
+    const st = S.stat, acc = st.shots ? Math.round(st.hits / st.shots * 100) : 0;
     overlay(`<div class="sheet" style="text-align:center">
-      <div class="big ${res[1]}">${res[0]}</div>
-      <div class="score">${mine} – ${theirs}</div>
-      <div class="sub" style="color:var(--dim)">دقتك <bdi>${acc}%</bdi> · ${S.hits} إصابة من ${S.shots} طلقة</div>
-      <div class="acts"><button class="btn primary" id="rmBtn" type="button">ريماتش</button><button class="btn" id="exitBtn" type="button">خروج</button></div>
+      <div class="big ${res[1]}">${res[0]}</div>${sub}
+      ${scoreHtml()}
+      <div class="sub" style="color:var(--dim)">قتلت ${st.kills} · هيدشوت ${st.headshots} · دقتك <bdi>${acc}%</bdi></div>
+      <div class="acts"><button class="btn primary" id="rmBtn" type="button">ريماتش</button>${S.role === 'host' ? '<button class="btn" id="roomBtn" type="button">رجوع للغرفة</button>' : ''}<button class="btn" id="exitBtn" type="button">خروج</button></div>
       <div class="sub" id="rmTxt" style="font-size:14px;color:var(--dim)"></div></div>`);
-    $('rmBtn').onclick = () => { S.rematch.me = true; send({ t: 'rematch' }); renderRematch(); checkRematch(); };
+    if ($('roomBtn')) $('roomBtn').onclick = () => { send({ t: 'tolobby' }); backToLobby(); };
+    $('rmBtn').onclick = () => { S.rematch.add(S.myId); send({ t: 'rematch' }); renderRematch(); checkRematch(); };
     $('exitBtn').onclick = () => leave();
     renderRematch();
+    say(tie ? 'Draw' : won ? 'Victory' : 'Defeat', .75);
+    uploadStats(won);
     return;
   }
   S.phase = 'roundEnd';
-  const t = w === 'draw' ? ['تعادل', ''] : w === S.role ? ['الجولة ليك', 'win'] : ['الجولة راحت', 'lose'];
-  overlay(`<div><div class="big ${t[1]}">${t[0]}</div><div class="score">${mine} – ${theirs}</div><div class="sub">الجولة الجاية بعد ثواني…</div></div>`);
+  const t = w === 'draw' ? ['تعادل', ''] : w === mySide ? ['الجولة ليك', 'win'] : S.mode === 'ffa' ? [`الجولة لـ ${esc(sideName(w))}`, 'lose'] : ['الجولة راحت', 'lose'];
+  overlay(`<div><div class="big ${t[1]}">${t[0]}</div>${scoreHtml()}<div class="sub">الجولة الجاية بعد ثواني…</div></div>`);
 }
 function renderRematch() {
   const el = $('rmTxt'); if (!el) return;
-  el.textContent = S.rematch.me && !S.rematch.opp ? `مستني ${S.oppName} يوافق…` : !S.rematch.me && S.rematch.opp ? `${S.oppName} عايز ريماتش 🔥` : '';
-  if (S.rematch.me) $('rmBtn').disabled = true;
+  const total = Object.keys(S.players).length;
+  const n = [...S.rematch].filter(id => S.players[id]).length;
+  el.textContent = n ? `${n} من ${total} عايزين ريماتش 🔥` : '';
+  if (S.rematch.has(S.myId)) $('rmBtn').disabled = true;
 }
 function checkRematch() {
-  if (S.role === 'host' && S.rematch.me && S.rematch.opp) { send({ t: 'start' }); beginMatch(); }
+  if (S.role !== 'host' || S.phase !== 'over') return;
+  const ids = Object.keys(S.players);
+  if (ids.length >= 2 && ids.every(id => S.rematch.has(id))) {
+    send({ t: 'start', mode: S.mode, players: lobbyList() });
+    beginMatch(S.mode, lobbyList());
+  }
+}
+function backToLobby() {
+  stopMatch();
+  for (const p of Object.values(S.players)) { p.hp = MAX_HP; p.alive = true; p.shield = false; }
+  show('lobby');
+  lobbyHint(S.role === 'host' ? 'اختار الوضع وابدأ ماتش جديد.' : 'مستني صاحب الغرفة يبدأ الماتش.');
+  lobbyChanged();
 }
 function stopMatch() {
   S.phase = 'idle'; S.firing = false; S.aiming = false;
@@ -993,33 +1509,36 @@ function stopMatch() {
   S.wake = null;
 }
 
-/* solo practice */
+/* ================= practice ================= */
 function soloDown() {
   S.phase = 'roundEnd';
   const secs = (performance.now() - S.roundStartedAt) / 1000;
-  const acc = S.shots ? Math.round(S.hits / S.shots * 100) : 0;
+  const st = S.stat, acc = st.shots ? Math.round(st.hits / st.shots * 100) : 0;
+  say('Eliminated', .75);
   overlay(`<div class="sheet" style="text-align:center"><div class="big win">وقّعته</div>
     <div class="sub">خلّصت الـ 500 في ${secs.toFixed(1)} ثانية · دقتك <bdi>${acc}%</bdi></div>
     <div class="acts"><button class="btn primary" id="againBtn" type="button">تاني</button><button class="btn" id="exitBtn" type="button">خروج</button></div></div>`);
-  $('againBtn').onclick = () => { S.shots = 0; S.hits = 0; startRound(1, S.score); };
+  $('againBtn').onclick = () => { S.stat = { shots: 0, hits: 0, headshots: 0, kills: 0, deaths: 0 }; startRound(1, {}); };
   $('exitBtn').onclick = () => leave();
 }
 $('practiceBtn').addEventListener('click', async () => {
   S.name = ($('nameIn').value.trim() || 'لاعب').slice(0, 14);
-  S.role = 'solo';
-  audio(); goImmersive();
+  S.role = 'solo'; S.mode = '1v1'; S.myId = 'me';
+  S.players = { me: { id: 'me', name: S.name, team: 0, hp: MAX_HP, alive: true, shield: false }, target: { id: 'target', name: 'TARGET', team: 1, hp: MAX_HP, alive: true, shield: false } };
+  audio(); goImmersive(); startCompass();
   show('game');
   overlay('<div class="sheet" style="text-align:center"><div class="sub" id="soloTxt">بيفتح الكاميرا ويحمّل كاشف الجسم…</div><div class="loadbar"><i id="soloFill"></i></div></div>');
-  const sync = setInterval(() => { const f = $('soloFill'); if (f) f.style.width = $('loadFill').style.width; const t = $('soloTxt'); if (t && S.modelOk === false) t.textContent = $('loadTxt').textContent; }, 150);
+  const sync = setInterval(() => { const f = $('soloFill'); if (f) f.style.width = $('loadFill').style.width; const t = $('soloTxt'); if (t) t.textContent = $('loadTxt').textContent; }, 150);
   const camOk = await startCam();
   await loadModel();
   clearInterval(sync);
+  if (S.role !== 'solo') return;
   if (!camOk || !S.modelOk) {
     overlay(`<div class="sheet" style="text-align:center"><div class="sub">${esc(!camOk ? $('pvMsg').textContent : $('loadTxt').textContent)}</div><div class="acts"><button class="btn" id="exitBtn" type="button">رجوع</button></div></div>`);
     $('exitBtn').onclick = () => leave();
     return;
   }
-  beginMatch();
+  beginMatch('1v1', []);
 });
 
 $('menuBtn').addEventListener('click', () => {
@@ -1029,16 +1548,86 @@ $('menuBtn').addEventListener('click', () => {
     <button class="btn" id="resumeBtn" type="button">كمّل</button>
     <button class="btn" id="flip2" type="button">قلب الكاميرا</button>
     <button class="btn" id="quitBtn" type="button">اخرج من الماتش</button>
-    <div class="sub" style="font-size:13px;color:var(--dim)">الماتش شغال وانت فاتح القائمة.</div></div>`);
-  $('resumeBtn').onclick = () => overlay(S.phase === 'live' ? '' : prev);
-  $('flip2').onclick = () => { S.facing = S.facing === 'environment' ? 'user' : 'environment'; startCam(); overlay(S.phase === 'live' ? '' : prev); };
+    <div class="sub" style="font-size:13px;color:var(--dim)">الماتش شغال وانت فاتح القائمة.<br>على الكمبيوتر: Space ضرب · E زووم · Q سلاح · F درع · R تعمير</div></div>`);
+  const back = () => overlay(S.phase === 'live' || S.phase === 'dead' ? '' : prev);
+  $('resumeBtn').onclick = back;
+  $('flip2').onclick = () => { S.facing = S.facing === 'environment' ? 'user' : 'environment'; startCam(); back(); };
   $('quitBtn').onclick = () => leave();
 });
 
-addEventListener('beforeunload', () => { try { S.peer && S.peer.destroy(); } catch {} });
+/* ================= leaderboard (Firebase Realtime Database over REST) ================= */
+const STAT_KEYS = ['wins', 'matches', 'kills', 'deaths', 'headshots', 'hits', 'shots'];
+async function uploadStats(won) {
+  if (!DB_URL || S.role === 'solo' || !S.stat) return;
+  const url = `${DB_URL}/players/${PID}.json`;
+  try {
+    const cur = (await (await fetch(url)).json()) || {};
+    const st = S.stat;
+    const add = { wins: won ? 1 : 0, matches: 1, kills: st.kills, deaths: st.deaths, headshots: st.headshots, hits: st.hits, shots: st.shots };
+    const next = { name: S.name, updated: { '.sv': 'timestamp' } };
+    for (const k of STAT_KEYS) next[k] = (+cur[k] || 0) + add[k];
+    const res = await fetch(url, { method: 'PUT', body: JSON.stringify(next) });
+    if (!res.ok) console.warn('stats upload refused', res.status, await res.text());
+  } catch (e) { console.warn('stats upload failed', e); }
+}
+let lbRows = null, lbTab = 'all';
+async function openBoard() {
+  show('board');
+  $('lbBody').innerHTML = '<p class="lb-msg">بيحمّل…</p>';
+  try {
+    const res = await fetch(`${DB_URL}/players.json?orderBy=${encodeURIComponent('"wins"')}&limitToLast=200`);
+    if (!res.ok) throw new Error(res.status);
+    const data = (await res.json()) || {};
+    lbRows = Object.entries(data).map(([pid, v]) => ({ pid, ...v }));
+    renderBoard();
+  } catch {
+    $('lbBody').innerHTML = '<p class="lb-msg">ماقدرتش أحمّل الترتيب. اتأكد من النت وجرب تاني.</p>';
+  }
+}
+function renderBoard() {
+  if (!lbRows) return;
+  const friends = new Set(store.get('hs-friends', []));
+  let rows = lbRows.filter(r => lbTab === 'all' || r.pid === PID || friends.has(r.pid));
+  rows.sort((a, b) => (b.wins || 0) - (a.wins || 0) || (b.kills || 0) - (a.kills || 0) || (b.headshots || 0) - (a.headshots || 0));
+  rows = rows.slice(0, 100);
+  if (!rows.length) {
+    $('lbBody').innerHTML = `<p class="lb-msg">${lbTab === 'all' ? 'لسه محدش لعب ماتش. العب أول ماتش وهتظهر هنا 🔥' : 'لما تلعب ماتش مع صحابك هيظهروا هنا.'}</p>`;
+    return;
+  }
+  $('lbBody').innerHTML = `<table class="lb"><thead><tr><th class="n">#</th><th>اللاعب</th><th class="n">مكسب</th><th class="n">قتل</th><th class="n hideS">هيدشوت</th><th class="n hideS">ماتشات</th><th class="n">دقة</th></tr></thead><tbody>${rows.map((r, i) => {
+    const acc = r.shots ? Math.round((r.hits || 0) / r.shots * 100) : 0;
+    return `<tr class="${r.pid === PID ? 'me' : ''} ${i === 0 ? 'top1' : ''}"><td class="n rk">${i + 1}</td><td class="nm">${esc(r.name || 'لاعب')}${r.pid === PID ? ' <span style="color:var(--dim);font-weight:400">(انت)</span>' : ''}</td><td class="n wins">${+r.wins || 0}</td><td class="n">${+r.kills || 0}</td><td class="n hideS">${+r.headshots || 0}</td><td class="n hideS">${+r.matches || 0}</td><td class="n"><bdi>${acc}%</bdi></td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+$('boardBtn').addEventListener('click', openBoard);
+$('boardBack').addEventListener('click', () => show('home'));
+for (const [id, tab] of [['tabAll', 'all'], ['tabFriends', 'friends']]) {
+  $(id).addEventListener('click', () => {
+    lbTab = tab;
+    $('tabAll').setAttribute('aria-selected', String(tab === 'all'));
+    $('tabFriends').setAttribute('aria-selected', String(tab === 'friends'));
+    renderBoard();
+  });
+}
 
-// debug hooks for testing (no effect on play)
-window.__hs = { S, zoneAt, screenToVideo, beginMatch, takeHit, startCam, setPoses: p => { poses = p; } };
+/* ================= install as app ================= */
+let installEvt = null;
+const standalone = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (!standalone) $('installBtn').hidden = false; });
+addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
+$('installBtn').addEventListener('click', async () => {
+  if (!installEvt) return;
+  installEvt.prompt();
+  try { await installEvt.userChoice; } catch {}
+  installEvt = null; $('installBtn').hidden = true;
+});
+if (!standalone && /iPhone|iPad|iPod/.test(navigator.userAgent)) $('iosTip').hidden = false;
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+for (const ev of ['beforeunload', 'pagehide']) addEventListener(ev, () => { try { S.peer && S.peer.destroy(); } catch {} });
+
+// test hooks
+window.__hs = { S, zoneAt, screenToVideo, identify, sampleTorso, onHp, takeHit, handle, beginMatch, startCam, renderBars, renderWeapon, applyZoom, showRoundEnd, hostEndRound, lobbyChanged, uploadStats, setPoses: p => { poses = p; } };
 }
 </script>
 </body>
