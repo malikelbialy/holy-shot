@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0d0f0c">
 <title>هولي شوت · Holy Shot</title>
-<meta name="description" content="هولي شوت: لعبة تصويب AR بكاميرا الموبايل. اعمل غرفة بكود وصحابك يدخلوا، 1 ضد 1 أو 2 ضد 2 أو كله ضد كله.">
+<meta name="description" content="هولي شوت: لعبة تصويب AR بكاميرا الموبايل. اعمل غرفة بكود وصحابك يدخلوا، 1 ضد 1 أو كله ضد كله لحد 4 لاعبين.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -93,7 +93,7 @@ button{cursor:pointer}
     </div>
     <div>
       <h1 id="brandTitle" class="brand"><span class="en">HOLY SHOT</span><span class="ar">هولي شوت</span></h1>
-      <p class="lede">صحابك قدامك في الأوضة، والسلاح في موبايلك. مسدس أو شوتجن أو قنّاصة، ودرع يصد الضرب. 1 ضد 1، أو 2 ضد 2، أو كله ضد كله.</p>
+      <p class="lede">صحابك قدامك في الأوضة، والسلاح في موبايلك. مسدس أو شوتجن أو قنّاصة، ودرع يصد الضرب. 1 ضد 1، أو كله ضد كله لحد 4 لاعبين.</p>
       <label class="field"><span>اسمك في الماتش</span>
         <input id="nameIn" maxlength="14" autocomplete="nickname" placeholder="مثلاً: لوكا">
       </label>
@@ -112,7 +112,7 @@ button{cursor:pointer}
       <p id="iosTip" class="ios-tip" hidden>على الآيفون: افتحها من سفاري ← زرار المشاركة ⬆️ ← Add to Home Screen</p>
       <div class="how">
         <div><b>كل لاعب يفتح اللعبة من موبايله</b> ويسمح بالكاميرا.</div>
-        <div><b>في 2 ضد 2 وكله ضد كله</b> كل واحد يسجّل لون تيشيرته عشان اللعبة تعرف مين اللي اتضرب.</div>
+        <div><b>في كله ضد كله</b> كل واحد يوجّه الكاميرا على صحابه مرة في الأوضة عشان اللعبة تتعرّف عليهم. مش محتاجين لبس معين.</div>
         <div><b>الأفضل تكونوا على نفس الواي فاي</b>، وامسك الموبايل بالعرض.</div>
       </div>
       <p class="credit">Built with ❤ by programmer Malik El-Bialy</p>
@@ -180,19 +180,16 @@ button{cursor:pointer}
 .pside{display:flex;align-items:center;gap:8px}
 .pstate{font-size:13px;color:var(--dim);white-space:nowrap}
 .pstate.ok{color:var(--ok)}
-.swatch{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.4);flex:none}
-.team{font-size:12px;font-weight:700;padding:3px 8px;border-radius:4px;border:1px solid}
-.team.t0{color:#ffb38a;border-color:#7a3d1c}
-.team.t1{color:#9cc4ff;border-color:#2b4a7a}
-.team-btn{height:32px;padding:0 10px;border-radius:6px;border:1px solid var(--line);background:none;font-size:13px}
 .preview{position:relative;aspect-ratio:16/10;background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
 .preview video{width:100%;height:100%;object-fit:cover}
 .pv-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--dim);font-size:15px}
-.pv-box{position:absolute;left:30%;right:30%;top:38%;bottom:6%;border:2px dashed var(--hot);border-radius:8px}
+.pv-box{position:absolute;left:39%;right:39%;top:8%;bottom:8%;border:2px dashed var(--hot);border-radius:6px;pointer-events:none}
 .pv-say{position:absolute;left:0;right:0;top:10px;text-align:center;font-weight:700;text-shadow:0 1px 4px #000}
 .flip{position:absolute;bottom:10px;left:10px;height:40px;padding:0 14px;border-radius:20px;background:rgba(13,15,12,.7);border:1px solid rgba(236,231,220,.25);font-size:14px}
-.color-row{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
-.color-row p{margin:0;font-size:13px;color:var(--dim);flex:1 1 200px}
+.scan{margin-top:12px}
+.scan p{margin:0 0 8px;font-size:13px;color:var(--dim)}
+.scan-btns{display:flex;flex-wrap:wrap;gap:8px}
+.scan-btns .btn.done{border-color:var(--ok);color:var(--ok)}
 .loadbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px}
 .loadbar i{display:block;height:100%;width:0;background:var(--hot);transition:width .2s}
 .loadtxt{font-size:13px;color:var(--dim);margin-top:6px}
@@ -212,7 +209,6 @@ button{cursor:pointer}
       </div>
       <div class="modes" id="modes" role="group" aria-label="نوع الماتش">
         <button type="button" data-mode="1v1">1 ضد 1</button>
-        <button type="button" data-mode="2v2">2 ضد 2</button>
         <button type="button" data-mode="ffa">كله ضد كله</button>
       </div>
       <ul class="players" id="players"></ul>
@@ -232,10 +228,9 @@ button{cursor:pointer}
       </div>
       <div class="loadbar" aria-hidden="true"><i id="loadFill"></i></div>
       <div id="loadTxt" class="loadtxt">بيحمّل كاشف الجسم…</div>
-      <div class="color-row" id="colorRow" hidden>
-        <span class="swatch" id="mySwatch" style="background:transparent"></span>
-        <p id="colorTxt">في الوضع ده لازم تسجّل لون تيشيرتك.</p>
-        <button id="colorBtn" class="btn sm" type="button">سجّل لون التيشيرت 👕</button>
+      <div class="scan" id="scanRow" hidden>
+        <p id="scanTxt"></p>
+        <div class="scan-btns" id="scanBtns"></div>
       </div>
     </div>
   </div>
@@ -265,7 +260,6 @@ button{cursor:pointer}
 .pbar .trk{height:7px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);margin-top:3px;overflow:hidden}
 .pbar .fill{height:100%;background:var(--bone);transition:width .2s;width:100%}
 .pbar.foe .fill{background:var(--red)}
-.pbar.mate .fill{background:var(--blue)}
 .pbar.sh .trk{border-color:var(--blue);box-shadow:0 0 0 2px rgba(103,166,255,.5)}
 .pbar.dead{opacity:.35}
 .pips{display:flex;gap:4px;justify-content:center;margin-top:4px}
@@ -331,7 +325,6 @@ button{cursor:pointer}
 .dmg{left:50%;top:50%;font-weight:700;font-size:22px;text-shadow:0 1px 4px #000;transform:translate(14px,-56px);animation:dmg .7s ease-out forwards;white-space:nowrap}
 .dmg.head{font-size:30px}
 .dmg.blocked{color:var(--blue);font-size:16px}
-.dmg.mate{color:var(--blue);font-size:14px;direction:rtl}
 @keyframes dmg{0%{opacity:0;transform:translate(14px,-40px) scale(.7)}15%{opacity:1;transform:translate(14px,-58px) scale(1.1)}100%{opacity:0;transform:translate(22px,-90px) scale(1)}}
 
 .dir{left:50%;top:50%;width:0;height:0;opacity:0}
@@ -485,9 +478,9 @@ if (params.get('room')) $('codeIn').value = params.get('room').toUpperCase().sli
 /* ================= state ================= */
 const S = {
   role: null, myId: null, code: '', peer: null, hostConn: null, conns: new Map(),
-  mode: '1v1', players: {}, // id -> {id,pid,name,team,color,ready,hp,alive,shield}
+  mode: '1v1', players: {}, // id -> {id,pid,name,ready,hp,alive,shield}
+  known: {},                // id -> { sig, bearing }: how *my* camera recognises each friend
   camOk: false, modelOk: false, modelErr: false, facing: 'environment', mirrored: false, stream: null,
-  myColor: null,
   phase: 'idle', round: 0, score: {}, roundEndsAt: 0, roundStartedAt: 0,
   weapon: 'pistol', ammo: {}, reloading: false, swapping: false, aiming: false, lastShot: 0, firing: false,
   shieldUntil: 0, shieldReadyAt: 0, lastSeen: 0, lastBeat: 0,
@@ -495,8 +488,7 @@ const S = {
   stat: { shots: 0, hits: 0, headshots: 0, kills: 0, deaths: 0 },
 };
 const me = () => S.players[S.myId];
-const side = id => S.mode === '2v2' ? 'T' + (S.players[id]?.team ?? 0) : id;
-const needsColor = () => S.mode !== '1v1';
+const needsScan = () => S.mode === 'ffa';
 
 /* ================= audio ================= */
 let ac = null, noiseBuf = null;
@@ -733,7 +725,18 @@ function screenToVideo(sx, sy) {
   return [nx, ny];
 }
 
-/* ================= shirt colour ================= */
+/* ================= who is who =================
+   No special clothes. In the lobby each player points their camera at every friend once and
+   taps the friend's name. That stores, from this player's own camera and room light:
+   - a look signature: head (hair, ghutra), upper body and lower body colours
+   - the compass bearing where the friend stands.
+   In the match a person on screen is matched on both, then keeps that name while the tracker
+   follows them, so two people in the same white thobe are told apart by where they stand. */
+const HFOV = 60;                    // rough horizontal view of a phone's main camera, degrees
+const BEARING_W = 0.35;             // look-distance units per degree of bearing difference
+const BEARING_LEARN = 0.3;          // how fast a friend's bearing follows them around the room
+const TRACK_GAP = 0.12, TRACK_MS = 300, TRACK_TURN = 25;   // a track survives short gaps only, and not a swing of the phone
+const REGION_W = { head: .6, torso: 1, legs: .8 };
 const cnv = document.createElement('canvas');
 const cctx = cnv.getContext('2d', { willReadFrequently: true });
 function rgb2lab([r, g, b]) {
@@ -743,35 +746,68 @@ function rgb2lab([r, g, b]) {
   const h = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
   return [116 * h(Y) - 16, 500 * (h(X) - h(Y)), 200 * (h(Y) - h(Z))].map(v => Math.round(v * 10) / 10);
 }
-function lab2css([L, a, b]) {
-  const fy = (L + 16) / 116, fx = fy + a / 500, fz = fy - b / 200;
-  const inv = t => t ** 3 > 0.008856 ? t ** 3 : (t - 16 / 116) / 7.787;
-  const X = inv(fx) * .95047, Y = inv(fy), Z = inv(fz) * 1.08883;
-  const g = c => { c = c > 0.0031308 ? 1.055 * c ** (1 / 2.4) - 0.055 : 12.92 * c; return clamp(Math.round(c * 255), 0, 255); };
-  return `rgb(${g(X * 3.2406 - Y * 1.5372 - Z * .4986)},${g(-X * .9689 + Y * 1.8758 + Z * .0415)},${g(X * .0557 - Y * .2040 + Z * 1.0570)})`;
-}
 const labDist = (p, q) => Math.hypot((p[0] - q[0]) * 0.5, p[1] - q[1], p[2] - q[2]);
-function sampleTorso(video, lm) {
-  const vw = video.videoWidth, vh = video.videoHeight;
-  if (!vw || !lm) return null;
-  const cw = 96, ch = Math.max(1, Math.round(96 * vh / vw));
-  cnv.width = cw; cnv.height = ch;
-  try { cctx.drawImage(video, 0, 0, cw, ch); } catch { return null; }
-  const ls = lm[11], rs = lm[12], lh = lm[23], rh = lm[24];
-  const x0 = Math.min(ls.x, rs.x), x1 = Math.max(ls.x, rs.x), w = x1 - x0;
-  if (w < 0.03) return null;
-  const top = (ls.y + rs.y) / 2;
-  const hips = (lh.visibility ?? 1) > 0.3 || (rh.visibility ?? 1) > 0.3;
-  const bottom = hips ? (lh.y + rh.y) / 2 : top + w * (vw / vh) * 1.3;
-  const ya = clamp(top + .15 * (bottom - top), 0, 1), yb = clamp(top + .6 * (bottom - top), 0, 1);
-  const xa = clamp(x0 + .22 * w, 0, 1), xb = clamp(x1 - .22 * w, 0, 1);
-  const X0 = Math.floor(xa * cw), X1 = Math.ceil(xb * cw), Y0 = Math.floor(ya * ch), Y1 = Math.ceil(yb * ch);
+const angDiff = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
+const mixAngle = (a, b, w) => (a + (((b - a) % 360 + 540) % 360 - 180) * w + 360) % 360;
+const vis = p => (p.visibility ?? 1) > 0.4;
+// median colour of a box (normalised coords) of the frame already drawn into cnv
+function boxLab(x0, y0, x1, y1) {
+  const cw = cnv.width, ch = cnv.height;
+  const X0 = Math.floor(clamp(x0, 0, 1) * cw), X1 = Math.ceil(clamp(x1, 0, 1) * cw);
+  const Y0 = Math.floor(clamp(y0, 0, 1) * ch), Y1 = Math.ceil(clamp(y1, 0, 1) * ch);
   if (X1 - X0 < 1 || Y1 - Y0 < 1) return null;
   const d = cctx.getImageData(X0, Y0, X1 - X0, Y1 - Y0).data;
   const R = [], G = [], B = [];
   for (let i = 0; i < d.length; i += 4) { R.push(d[i]); G.push(d[i + 1]); B.push(d[i + 2]); }
   const med = a => a.sort((p, q) => p - q)[a.length >> 1];
   return rgb2lab([med(R), med(G), med(B)]);
+}
+function signature(video, lm) {
+  const vw = video.videoWidth, vh = video.videoHeight;
+  if (!vw || !lm) return null;
+  cnv.width = 128; cnv.height = Math.max(1, Math.round(128 * vh / vw));
+  try { cctx.drawImage(video, 0, 0, cnv.width, cnv.height); } catch { return null; }
+  const ls = lm[11], rs = lm[12], lh = lm[23], rh = lm[24], nose = lm[0];
+  const x0 = Math.min(ls.x, rs.x), x1 = Math.max(ls.x, rs.x), w = x1 - x0;
+  if (w < 0.03) return null;
+  const aspect = vw / vh;
+  const top = (ls.y + rs.y) / 2;
+  const hipY = vis(lh) || vis(rh) ? (lh.y + rh.y) / 2 : top + w * aspect * 1.3;
+  const sig = {};
+  sig.torso = boxLab(x0 + .22 * w, top + .15 * (hipY - top), x1 - .22 * w, top + .6 * (hipY - top));
+  const r = w * .28;                                  // head half-width in x units
+  if (vis(nose)) sig.head = boxLab(nose.x - r, nose.y - r * aspect * 1.5, nose.x + r, nose.y - r * aspect * .5);
+  const lk = lm[25], rk = lm[26];
+  if (vis(lk) && vis(rk) && (vis(lh) || vis(rh))) {
+    const kx0 = Math.min(lk.x, rk.x, lh.x, rh.x), kx1 = Math.max(lk.x, rk.x, lh.x, rh.x), kw = kx1 - kx0;
+    sig.legs = boxLab(kx0 + .2 * kw, hipY + .2 * ((lk.y + rk.y) / 2 - hipY), kx1 - .2 * kw, (lk.y + rk.y) / 2);
+  }
+  return sig.torso ? sig : null;
+}
+function sigDist(a, b) {
+  let sum = 0, wsum = 0;
+  for (const k in REGION_W) if (a[k] && b[k]) { sum += REGION_W[k] * labDist(a[k], b[k]); wsum += REGION_W[k]; }
+  return wsum ? sum / wsum : Infinity;
+}
+const poseCenter = lm => ({ x: (lm[11].x + lm[12].x) / 2, y: (lm[11].y + lm[12].y) / 2 });
+function bearingOf(lm) {
+  if (S.heading == null || S.mirrored) return null;
+  return (S.heading + (poseCenter(lm).x - .5) * HFOV + 360) % 360;
+}
+
+/* short-term tracking: a person who stays on screen keeps the name they were given */
+let tracks = [], poseTrack = [];
+function updateTracks(now) {
+  const h = S.heading;
+  tracks = tracks.filter(t => now - t.seen < TRACK_MS && (h == null || (t.h != null && angDiff(h, t.h) < TRACK_TURN)));
+  const free = new Set(tracks);
+  poseTrack = poses.map(lm => {
+    const c = poseCenter(lm);
+    let best = null, bd = TRACK_GAP;
+    for (const t of free) { const d = Math.hypot(t.x - c.x, t.y - c.y); if (d < bd) { bd = d; best = t; } }
+    if (best) { free.delete(best); Object.assign(best, c, { seen: now, h }); return best; }
+    const t = { ...c, seen: now, h, id: null }; tracks.push(t); return t;
+  });
 }
 
 /* who is pose i? -> player id, or null when unsure */
@@ -780,15 +816,47 @@ function identify(i) {
   const others = Object.values(S.players).filter(p => p.id !== S.myId && p.alive);
   if (!others.length) return null;
   if (others.length === 1) return others[0].id;
-  const col = sampleTorso($('cam'), poses[i]);
-  const known = others.filter(p => p.color);
-  if (col && known.length) {
-    let best = null, bd = Infinity;
-    for (const p of known) { const d = labDist(col, p.color); if (d < bd) { bd = d; best = p; } }
-    return best.id;
+  const tr = poseTrack[i];
+  if (tr && tr.id && S.players[tr.id]?.alive) return tr.id;
+  const lm = poses[i];
+  const sig = signature($('cam'), lm), br = bearingOf(lm);
+  let best = null, bd = Infinity;
+  for (const p of others) {
+    const k = S.known[p.id];
+    if (!k) continue;
+    let d = sig ? sigDist(sig, k.sig) : 0;
+    if (br != null && k.bearing != null) d += angDiff(br, k.bearing) * BEARING_W;
+    else if (!sig) continue;
+    if (d < bd) { bd = d; best = p; }
   }
-  const enemies = others.filter(p => side(p.id) !== side(S.myId));
-  return enemies.length === 1 ? enemies[0].id : null;
+  if (!best) return null;
+  if (tr) tr.id = best.id;
+  const k = S.known[best.id];
+  if (br != null) k.bearing = k.bearing == null ? br : mixAngle(k.bearing, br, BEARING_LEARN);
+  return best.id;
+}
+
+/* lobby: introduce a friend to my camera */
+async function scanFriend(id) {
+  const p = S.players[id];
+  if (!p) return;
+  const txt = $('scanTxt');
+  if (!S.modelOk) { txt.textContent = 'استنى كاشف الجسم يحمّل الأول.'; return; }
+  if (!S.camOk) { txt.textContent = 'محتاج الكاميرا الأول.'; return; }
+  if (S.mirrored) { txt.textContent = 'اقلب للكاميرا الخلفية الأول.'; return; }
+  const pv = $('pv');
+  let pick = null;
+  for (let k = 0; k < 30 && !pick; k++) {
+    await new Promise(r => requestAnimationFrame(r));
+    const r = detect(pv);
+    if (r && r.length) pick = r.reduce((a, lm) => { const d = Math.abs(poseCenter(lm).x - .5); return !a || d < a.d ? { lm, d } : a; }, null).lm;
+  }
+  const sig = pick && signature(pv, pick);
+  if (!sig) { txt.textContent = `مش شايف حد. خلّي ${p.name} في نص الكاميرا وجسمه باين، ودوس على اسمه تاني.`; return; }
+  S.known[id] = { sig, bearing: bearingOf(pick) };
+  $('pvSay').hidden = false; $('pvSay').textContent = `✓ اتعرّفت على ${p.name}`;
+  setTimeout(() => { $('pvSay').hidden = true; }, 1600);
+  lobbyChanged();
 }
 
 /* ================= HUD ================= */
@@ -833,20 +901,19 @@ function applyZoom() {
   g.classList.toggle('scoped', scoped);
   $('aimBtn').classList.toggle('held', S.aiming);
 }
-const sideWins = sd => S.score[sd] || 0;
+const wins = id => S.score[id] || 0;
 const pipsHtml = n => `<div class="pips">${Array.from({ length: WINS_NEEDED }, (_, i) => `<i class="${i < n ? 'won' : ''}"></i>`).join('')}</div>`;
 function renderBars() {
   const list = Object.values(S.players);
   const mine = me();
-  const mySide = side(S.myId);
-  const order = [mine, ...list.filter(p => p.id !== S.myId && side(p.id) === mySide), ...list.filter(p => side(p.id) !== mySide)].filter(Boolean);
+  const order = [mine, ...list.filter(p => p.id !== S.myId)].filter(Boolean);
   const showPips = S.role !== 'solo';
   $('bars').classList.toggle('many', order.length > 2);
   $('bars').innerHTML = order.map(p => {
-    const kind = p.id === S.myId ? 'me' : side(p.id) === mySide ? 'mate' : 'foe';
+    const kind = p.id === S.myId ? 'me' : 'foe';
     const label = p.id === S.myId ? 'YOU' : esc(p.name);
     const cls = ['pbar', kind, p.shield ? 'sh' : '', p.alive ? '' : 'dead'].join(' ');
-    const pips = showPips && kind !== 'mate' ? pipsHtml(sideWins(side(p.id))) : '';
+    const pips = showPips ? pipsHtml(wins(p.id)) : '';
     return `<div class="${cls}"><span class="nm">${label}</span><div class="trk"><div class="fill" style="width:${p.hp / MAX_HP * 100}%"></div></div>${pips}</div>`;
   }).join('');
   const hp = mine ? mine.hp : MAX_HP;
@@ -856,7 +923,7 @@ function renderBars() {
 }
 function roundLabel() {
   if (S.role === 'solo') return 'تدريب';
-  const mode = { '1v1': '1 ضد 1', '2v2': '2 ضد 2', ffa: 'كله ضد كله' }[S.mode];
+  const mode = S.mode === 'ffa' ? 'كله ضد كله' : '1 ضد 1';
   return `الجولة ${S.round} · ${mode}`;
 }
 const fmt = s => { s = Math.max(0, Math.ceil(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
@@ -892,7 +959,7 @@ function frame() {
   const vid = $('cam'), now = performance.now();
   if (vid.currentTime !== lastVideoTime) {
     const r = detect(vid);
-    if (r) { lastVideoTime = vid.currentTime; poses = r; if (poses.length) S.lastSeen = now; }
+    if (r) { lastVideoTime = vid.currentTime; poses = r; updateTracks(now); if (poses.length) S.lastSeen = now; }
   }
   const live = S.phase === 'live';
   $('banner').classList.toggle('on', live && now - S.lastSeen > LOST_MS);
@@ -929,7 +996,7 @@ function tryFire() {
   const spread = (S.aiming ? w.spread.aim : w.spread.hip) * short;
   const per = {};             // target id -> { dmg, head }
   const who = {};             // pose index -> id (one colour check per pose per shot)
-  let mateHit = false, anyHit = false;
+  let anyHit = false;
   for (let k = 0; k < w.pellets; k++) {
     const ang = Math.random() * Math.PI * 2, rad = Math.sqrt(Math.random()) * spread;
     const hit = zoneAt(...screenToVideo(innerWidth / 2 + Math.cos(ang) * rad, innerHeight / 2 + Math.sin(ang) * rad));
@@ -937,7 +1004,6 @@ function tryFire() {
     if (!(hit.i in who)) who[hit.i] = identify(hit.i);
     const id = who[hit.i];
     if (!id) continue;
-    if (id !== 'target' && side(id) === side(S.myId)) { mateHit = true; continue; }
     const fall = w.falloff ? clamp((hit.near - FAR_SW) / (NEAR_SW - FAR_SW), MIN_FALLOFF, 1) : 1;
     const d = Math.round(w.dmg[hit.zone] * fall);
     per[id] = per[id] || { dmg: 0, head: false };
@@ -966,8 +1032,6 @@ function tryFire() {
     renderBars();
   } else if (blocked) {
     $('hm').classList.add('blocked'); pop($('hm'), 'go'); sfx.blocked(); floatText('🛡', 'blocked');
-  } else if (mateHit) {
-    floatText('ده زميلك', 'mate');
   }
   if (!S.ammo[w.key]) setTimeout(startReload, 260);
 }
@@ -1081,9 +1145,9 @@ function hostReceive(m, fromId) {
   if (!m.to) for (const [id, c] of S.conns) if (id !== fromId) rawSend(c, m);
   handle(m);
 }
-const lobbyList = () => Object.values(S.players).map(({ id, pid, name, team, color, ready }) => ({ id, pid, name, team, color, ready }));
+const lobbyList = () => Object.values(S.players).map(({ id, pid, name, ready }) => ({ id, pid, name, ready }));
 function broadcastLobby() { if (S.role === 'host') send({ t: 'lobby', mode: S.mode, players: lobbyList() }); }
-const newPlayer = (id, extra) => ({ id, pid: PID, name: S.name, team: 0, color: S.myColor, ready: false, hp: MAX_HP, alive: true, shield: false, ...extra });
+const newPlayer = (id, extra) => ({ id, pid: PID, name: S.name, ready: false, hp: MAX_HP, alive: true, shield: false, ...extra });
 
 function hostRoom(tries = 0) {
   if (!window.Peer) { leave(); homeErr('مكتبة الاتصال ماحمّلتش. اتأكد من النت واعمل ريفرش.'); return; }
@@ -1174,7 +1238,7 @@ function afterLeft(p) {
 }
 function sendMe() {
   const p = me(); if (!p) return;
-  send({ t: 'me', to: hostId(), pid: PID, name: S.name, team: p.team, color: p.color, ready: p.ready });
+  send({ t: 'me', to: hostId(), pid: PID, name: S.name, ready: p.ready });
 }
 
 function handle(m) {
@@ -1182,23 +1246,18 @@ function handle(m) {
     case 'me': {           // host only
       if (S.role !== 'host' || S.phase !== 'idle') return;
       const old = S.players[m.from];
-      const team = old ? clamp(+m.team || 0, 0, 1) : autoTeam();
-      S.players[m.from] = { ...(old || { hp: MAX_HP, alive: true, shield: false }), id: m.from, pid: String(m.pid || '').slice(0, 12), name: String(m.name || 'لاعب').slice(0, 14), team, color: validColor(m.color), ready: !!m.ready };
+      S.players[m.from] = { ...(old || { hp: MAX_HP, alive: true, shield: false }), id: m.from, pid: String(m.pid || '').slice(0, 12), name: String(m.name || 'لاعب').slice(0, 14), ready: !!m.ready };
       if (!old) lobbyHint(`${S.players[m.from].name} دخل الغرفة 👋`);
       lobbyChanged();
       break;
     }
     case 'lobby': {        // guests
       if (S.phase !== 'idle') return;
-      S.mode = ['1v1', '2v2', 'ffa'].includes(m.mode) ? m.mode : '1v1';
+      S.mode = m.mode === 'ffa' ? 'ffa' : '1v1';
       const mine = me();
       const next = {};
-      for (const q of m.players || []) next[q.id] = { ...q, color: validColor(q.color), hp: MAX_HP, alive: true, shield: false };
-      if (mine && next[S.myId]) {
-        // first lobby after joining carries the team the host picked for us
-        const team = mine.teamSet ? mine.team : next[S.myId].team;
-        next[S.myId] = { ...next[S.myId], team, teamSet: true, color: mine.color, ready: mine.ready, name: mine.name };
-      } else if (mine) next[S.myId] = mine;
+      for (const q of m.players || []) next[q.id] = { ...q, hp: MAX_HP, alive: true, shield: false };
+      if (mine) next[S.myId] = { ...(next[S.myId] || mine), ready: mine.ready, name: mine.name };
       S.players = next;
       lobbyChanged(true);
       break;
@@ -1218,12 +1277,6 @@ function handle(m) {
     case 'tolobby': if (S.role === 'guest') backToLobby(); break;
   }
 }
-const validColor = c => Array.isArray(c) && c.length === 3 && c.every(v => Number.isFinite(+v)) ? c.map(Number) : null;
-function autoTeam() {
-  const n = [0, 0];
-  for (const p of Object.values(S.players)) n[p.team ? 1 : 0]++;
-  return n[0] <= n[1] ? 0 : 1;
-}
 
 /* ================= lobby ================= */
 const homeErr = t => { $('homeErr').textContent = t; };
@@ -1231,8 +1284,6 @@ const lobbyHint = t => { $('lobbyHint').textContent = t; };
 function startCheck() {
   const ps = Object.values(S.players), n = ps.length;
   if (S.mode === '1v1' && n !== 2) return [false, '1 ضد 1 محتاج لاعبين اتنين بالظبط.'];
-  if (S.mode === '2v2' && n !== 4) return [false, '2 ضد 2 محتاج 4 لاعبين.'];
-  if (S.mode === '2v2' && ps.filter(p => p.team === 0).length !== 2) return [false, 'كل فريق لازم يبقى فيه لاعبين اتنين.'];
   if (S.mode === 'ffa' && n < 2) return [false, 'كله ضد كله محتاج لاعبين اتنين على الأقل.'];
   if (!ps.every(p => p.ready)) return [false, 'مستنيين الكل يبقى جاهز.'];
   return [true, ''];
@@ -1242,10 +1293,9 @@ function lobbyChanged(fromHost) {
   if (S.phase !== 'idle') return;          // lobby state is frozen while a match runs
   const p = me();
   if (p) {
-    p.color = S.myColor;
-    p.ready = S.camOk && S.modelOk && (!needsColor() || !!S.myColor);
+    p.ready = S.camOk && S.modelOk && (!needsScan() || missingScans().length === 0);
     if (S.role === 'guest' && S.hostConn && S.hostConn.open) {
-      const sig = JSON.stringify([p.ready, p.team, p.color, S.name]);
+      const sig = JSON.stringify([p.ready, S.name]);
       if (sig !== lastSentMe || !fromHost) { lastSentMe = sig; sendMe(); }
     }
   }
@@ -1255,22 +1305,17 @@ function lobbyChanged(fromHost) {
 function renderLobby() {
   if (S.role === 'solo') return;
   [...$('modes').children].forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.mode === S.mode)); b.disabled = S.role !== 'host'; });
-  const meSub = p => p.ready ? 'جاهز' : !S.camOk ? 'مستني الكاميرا' : S.modelErr ? 'الكاشف ماحمّلش' : !S.modelOk ? 'بيحمّل' : needsColor() && !p.color ? 'مستني لون التيشيرت' : 'بيجهّز';
+  const meSub = p => p.ready ? 'جاهز' : !S.camOk ? 'مستني الكاميرا' : !S.modelOk ? (S.modelErr ? 'الكاشف ماحمّلش' : 'بيحمّل') : needsScan() && missingScans().length ? 'بيتعرّف على صحابه' : 'بيجهّز';
   const rows = Object.values(S.players).map(p => {
     const mine = p.id === S.myId;
-    const team = S.mode === '2v2' ? `<span class="team t${p.team}">فريق ${p.team + 1}</span>` : '';
-    const swatch = needsColor() ? `<span class="swatch" style="background:${p.color ? lab2css(p.color) : 'transparent'}"></span>` : '';
-    const flip = mine && S.mode === '2v2' ? `<button class="team-btn" type="button" data-act="team">بدّل الفريق</button>` : '';
     const sub = mine ? meSub(p) : p.ready ? 'جاهز' : 'بيجهّز';
     const tag = p.id === hostId() ? ' <span class="tag">· صاحب الغرفة</span>' : '';
-    return `<li><span class="dot ${p.ready ? 'on' : ''}"></span><span class="pname">${esc(p.name)}${mine ? ' <span class="tag">(انت)</span>' : ''}${tag}</span><span class="pside">${team}${swatch}${flip}<span class="pstate ${p.ready ? 'ok' : ''}">${sub}</span></span></li>`;
+    return `<li><span class="dot ${p.ready ? 'on' : ''}"></span><span class="pname">${esc(p.name)}${mine ? ' <span class="tag">(انت)</span>' : ''}${tag}</span><span class="pside"><span class="pstate ${p.ready ? 'ok' : ''}">${sub}</span></span></li>`;
   });
   const slots = S.mode === '1v1' ? 2 : MAX_PLAYERS;
   for (let i = rows.length; i < slots; i++) rows.push(`<li><span class="dot"></span><span class="pname" style="color:var(--dim);font-weight:400">مكان فاضي</span><span></span></li>`);
   $('players').innerHTML = rows.join('');
-  $('colorRow').hidden = !needsColor();
-  $('mySwatch').style.background = S.myColor ? lab2css(S.myColor) : 'transparent';
-  if (!$('colorBtn').disabled) $('colorTxt').textContent = S.myColor ? 'لون تيشيرتك متسجّل. لو غيّرت التيشيرت سجّله تاني.' : 'في الوضع ده لازم تسجّل لون تيشيرتك، والأحسن كل لاعب يلبس لون مختلف.';
+  renderScan();
   const sb = $('startBtn');
   sb.hidden = S.role !== 'host';
   if (S.role === 'host') {
@@ -1285,50 +1330,26 @@ $('modes').addEventListener('click', e => {
   S.mode = b.dataset.mode;
   lobbyChanged();
 });
-$('players').addEventListener('click', e => {
-  if (!e.target.closest('[data-act=team]')) return;
-  const p = me(); p.team = p.team ? 0 : 1; p.teamSet = true;
-  lobbyChanged();
-});
 
-/* shirt colour registration with the front camera */
-$('colorBtn').addEventListener('click', async () => {
-  if (!S.modelOk) { $('colorTxt').textContent = 'استنى كاشف الجسم يحمّل الأول.'; return; }
-  const btn = $('colorBtn'); btn.disabled = true;
-  const prevFacing = S.facing;
-  S.facing = 'user';
-  if (!(await startCam())) { btn.disabled = false; S.facing = prevFacing; return; }
-  const tell = t => { $('pvSay').hidden = false; $('pvSay').textContent = t; };
-  $('pvBox').hidden = false;
-  for (let c = 3; c > 0; c--) { tell(`بعّد الموبايل وخلّي صدرك جوه المربع… ${c}`); await new Promise(r => setTimeout(r, 800)); }
-  tell('ثابت…');
-  const pv = $('pv'), samples = [];
-  const until = performance.now() + 4000;
-  while (performance.now() < until && samples.length < 5) {
-    await new Promise(r => requestAnimationFrame(r));
-    const r = detect(pv);
-    if (r && r.length) { const col = sampleTorso(pv, r[0]); if (col) samples.push(col); }
-  }
-  $('pvBox').hidden = true; $('pvSay').hidden = true;
-  let ok = false;
-  if (samples.length >= 2) {
-    const med = k => samples.map(s => s[k]).sort((a, b) => a - b)[samples.length >> 1];
-    S.myColor = [med(0), med(1), med(2)];
-    store.set('hs-color', S.myColor);
-    ok = true;
-  }
-  S.facing = prevFacing === 'user' ? 'environment' : prevFacing;
-  await startCam();
-  btn.disabled = false;
-  lobbyChanged();
-  $('colorTxt').textContent = ok ? 'تمام ✓ اتسجّل.' : 'ماقدرتش أشوف التيشيرت. بعّد الموبايل شوية لحد ما كتافك تبان وجرب تاني.';
-});
+const missingScans = () => Object.values(S.players).filter(p => p.id !== S.myId && !S.known[p.id]);
+function renderScan() {
+  const on = needsScan() && Object.keys(S.players).length > 1;
+  $('scanRow').hidden = !on;
+  $('pvBox').hidden = !on;
+  if (!on) return;
+  const others = Object.values(S.players).filter(p => p.id !== S.myId);
+  $('scanTxt').textContent = missingScans().length
+    ? 'وجّه الكاميرا على كل واحد من صحابك (خلّيه جوه المربع) ودوس على اسمه. اللعبة بتتعرّف عليه من شكله ومكانه، مش محتاجين لبس معين.'
+    : 'اتعرّفت على كل صحابك ✓ لو حد غيّر مكانه كتير أو هدومه، عرّفه تاني.';
+  $('scanBtns').innerHTML = others.map(p => `<button class="btn sm ${S.known[p.id] ? 'done' : ''}" type="button" data-scan="${esc(p.id)}">${S.known[p.id] ? '✓' : '👀'} ${esc(p.name)}</button>`).join('');
+}
+$('scanBtns').addEventListener('click', e => { const b = e.target.closest('[data-scan]'); if (b) scanFriend(b.dataset.scan); });
 
 function enterLobby(role) {
   S.name = ($('nameIn').value.trim() || 'لاعب').slice(0, 14);
   store.set('hs-name', S.name);
   S.role = role; S.mode = '1v1'; S.players = {}; S.conns = new Map(); S.hostConn = null; S.myId = null; lastSentMe = '';
-  S.myColor = store.get('hs-color', null);
+  S.known = {}; tracks = []; poseTrack = [];
   homeErr('');
   audio(); goImmersive(); startCompass();
   $('roomCode').textContent = 'بيجهّز…'; $('roomCode').classList.add('wait');
@@ -1379,7 +1400,7 @@ function beginMatch(mode, list) {
   S.mode = mode;
   if (S.role !== 'solo') {
     const next = {};
-    for (const q of list) next[q.id] = { ...q, color: validColor(q.color), hp: MAX_HP, alive: true, shield: false };
+    for (const q of list) next[q.id] = { ...q, hp: MAX_HP, alive: true, shield: false };
     S.players = next;
     const friends = new Set(store.get('hs-friends', []));
     for (const q of list) if (q.pid && q.pid !== PID) friends.add(q.pid);
@@ -1416,15 +1437,15 @@ function startRound(n, score) {
 }
 function timeoutWinner() {
   const t = {};
-  for (const p of Object.values(S.players)) if (p.alive) t[side(p.id)] = (t[side(p.id)] || 0) + p.hp;
+  for (const p of Object.values(S.players)) if (p.alive) t[p.id] = p.hp;
   const r = Object.entries(t).sort((a, b) => b[1] - a[1]);
   if (!r.length || (r.length > 1 && r[0][1] === r[1][1])) return 'draw';
   return r[0][0];
 }
 function checkRoundEnd() {
   if (S.phase !== 'live' && S.phase !== 'dead') return;
-  const alive = new Set(Object.values(S.players).filter(p => p.alive).map(p => side(p.id)));
-  if (alive.size <= 1) hostEndRound(alive.size ? [...alive][0] : 'draw');
+  const alive = Object.values(S.players).filter(p => p.alive);
+  if (alive.length <= 1) hostEndRound(alive.length ? alive[0].id : 'draw');
 }
 function hostEndRound(w) {
   if (S.phase !== 'live' && S.phase !== 'dead') return;
@@ -1434,33 +1455,28 @@ function hostEndRound(w) {
   showRoundEnd(w, S.score, decided);
   if (!decided) setTimeout(() => { if (S.phase === 'roundEnd' && S.role === 'host') hostStartRound(S.round + 1); }, BETWEEN_MS);
 }
-function sideName(sd) {
-  if (sd.startsWith('T')) return 'فريق ' + (+sd.slice(1) + 1);
-  return sd === S.myId ? 'انت' : (S.players[sd]?.name || '؟');
-}
+const nameOf = id => id === S.myId ? 'انت' : (S.players[id]?.name || '؟');
 function scoreHtml() {
-  const mySide = side(S.myId);
-  const sides = [...new Set(Object.values(S.players).map(p => side(p.id)))];
-  if (sides.length > 2) {
-    return `<div class="score list">${sides.sort((a, b) => sideWins(b) - sideWins(a)).map(sd => `<div>${esc(sideName(sd))}: ${sideWins(sd)}</div>`).join('')}</div>`;
+  const ids = Object.keys(S.players);
+  if (ids.length > 2) {
+    return `<div class="score list">${ids.sort((a, b) => wins(b) - wins(a)).map(id => `<div>${esc(nameOf(id))}: ${wins(id)}</div>`).join('')}</div>`;
   }
-  const other = sides.find(sd => sd !== mySide);
-  return `<div class="score">${sideWins(mySide)} – ${other ? sideWins(other) : 0}</div>`;
+  const other = ids.find(id => id !== S.myId);
+  return `<div class="score">${wins(S.myId)} – ${other ? wins(other) : 0}</div>`;
 }
 function showRoundEnd(w, score, final) {
   S.score = { ...score };
   S.firing = false; S.aiming = false; applyZoom();
   $('deadMsg').hidden = true;
   renderBars();
-  const mySide = side(S.myId);
   if (final) {
     S.phase = 'over';
     const ranked = Object.entries(S.score).sort((a, b) => b[1] - a[1]);
     const top = ranked[0];
     const tie = !top || (ranked[1] && ranked[1][1] === top[1]);
-    const won = !tie && top[0] === mySide;
+    const won = !tie && top[0] === S.myId;
     const res = tie ? ['تعادل', ''] : won ? ['فزت', 'win'] : ['خسرت', 'lose'];
-    const sub = !tie && !won && S.mode === 'ffa' ? `<div class="sub">${esc(sideName(top[0]))} كسب الماتش</div>` : '';
+    const sub = !tie && !won && S.mode === 'ffa' ? `<div class="sub">${esc(nameOf(top[0]))} كسب الماتش</div>` : '';
     const st = S.stat, acc = st.shots ? Math.round(st.hits / st.shots * 100) : 0;
     overlay(`<div class="sheet" style="text-align:center">
       <div class="big ${res[1]}">${res[0]}</div>${sub}
@@ -1477,7 +1493,7 @@ function showRoundEnd(w, score, final) {
     return;
   }
   S.phase = 'roundEnd';
-  const t = w === 'draw' ? ['تعادل', ''] : w === mySide ? ['الجولة ليك', 'win'] : S.mode === 'ffa' ? [`الجولة لـ ${esc(sideName(w))}`, 'lose'] : ['الجولة راحت', 'lose'];
+  const t = w === 'draw' ? ['تعادل', ''] : w === S.myId ? ['الجولة ليك', 'win'] : S.mode === 'ffa' ? [`الجولة لـ ${esc(nameOf(w))}`, 'lose'] : ['الجولة راحت', 'lose'];
   overlay(`<div><div class="big ${t[1]}">${t[0]}</div>${scoreHtml()}<div class="sub">الجولة الجاية بعد ثواني…</div></div>`);
 }
 function renderRematch() {
@@ -1524,7 +1540,7 @@ function soloDown() {
 $('practiceBtn').addEventListener('click', async () => {
   S.name = ($('nameIn').value.trim() || 'لاعب').slice(0, 14);
   S.role = 'solo'; S.mode = '1v1'; S.myId = 'me';
-  S.players = { me: { id: 'me', name: S.name, team: 0, hp: MAX_HP, alive: true, shield: false }, target: { id: 'target', name: 'TARGET', team: 1, hp: MAX_HP, alive: true, shield: false } };
+  S.players = { me: { id: 'me', name: S.name, hp: MAX_HP, alive: true, shield: false }, target: { id: 'target', name: 'TARGET', hp: MAX_HP, alive: true, shield: false } };
   audio(); goImmersive(); startCompass();
   show('game');
   overlay('<div class="sheet" style="text-align:center"><div class="sub" id="soloTxt">بيفتح الكاميرا ويحمّل كاشف الجسم…</div><div class="loadbar"><i id="soloFill"></i></div></div>');
@@ -1627,7 +1643,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 for (const ev of ['beforeunload', 'pagehide']) addEventListener(ev, () => { try { S.peer && S.peer.destroy(); } catch {} });
 
 // test hooks
-window.__hs = { S, zoneAt, screenToVideo, identify, sampleTorso, onHp, takeHit, handle, beginMatch, startCam, renderBars, renderWeapon, applyZoom, showRoundEnd, hostEndRound, lobbyChanged, uploadStats, setPoses: p => { poses = p; } };
+window.__hs = { S, zoneAt, screenToVideo, identify, signature, sigDist, scanFriend, onHp, takeHit, handle, beginMatch, startCam, renderBars, renderWeapon, applyZoom, showRoundEnd, hostEndRound, lobbyChanged, uploadStats, setPoses: p => { poses = p; updateTracks(performance.now()); }, tracks: () => tracks };
 }
 </script>
 </body>
